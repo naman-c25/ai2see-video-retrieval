@@ -7,6 +7,6 @@ videos/
 *.avi
 *.mkv
 *.mov
-index/
+index*/
 eval/cache/
 .env

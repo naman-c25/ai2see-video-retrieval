@@ -1,0 +1,15 @@
+{
+  "model_id": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+  "revision": "1a25a446712ba5ee05982a381eed697ef9b435cf",
+  "device": "cpu",
+  "image_size": 224,
+  "sample_fps": 1.0,
+  "tile_rows": 2,
+  "videos": 4,
+  "frames_processed": 240,
+  "images_encoded": 2400,
+  "index_seconds": 82.28,
+  "encode_seconds": 70.05,
+  "model_load_seconds": 2.72,
+  "index_bytes": 2462152
+}
