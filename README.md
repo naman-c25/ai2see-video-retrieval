@@ -30,34 +30,32 @@ Put the MP4s in `videos/` (git-ignored). The file name without its extension is 
 
 1. **Sample** one frame per second, read in order, keeping the decoder's own timestamp. `time_s` is seconds from the start of the supplied file.
 2. **Embed** 19 views per 1080p frame: the whole frame, plus 18 overlapping square tiles so that small objects take up more of the model's input. A view that has not changed since it was last encoded reuses the earlier embedding.
-3. **Clean the query**: remove "Find" or "Show me", and drop a trailing or leading "after/before ..." clause (see the [checkpoint 1 notes](results/checkpoint1/NOTES.md)).
-4. **Rank** every frame of every video and keep the best 3.
-5. **Verify** each one: a small vision-language model is shown the matching part of the frame and asked whether it shows the query. The most convincing frame is returned, or `NOT_FOUND` if none passes.
+3. **Read the query**: remove "Find" or "Show me", and split "X after Y" or "X before Y" into two events.
+4. **Rank** every frame of every video by X and keep the best 3. If the query gives an order, a frame ranks higher when Y fits an earlier frame ("after") or a later frame ("before") of the same video better than it fits this one.
+5. **Verify**: a small vision-language model is shown the matching part of each frame and asked whether it shows the query. It looks at all 3 at low resolution, then checks only the most convincing one at full resolution. That frame is returned, or `NOT_FOUND` if it does not pass.
 
 ### What the score means
 
-`score` is the verifier's probability of "Yes" against "No" for the returned frame, from 0 to 1. A match is accepted above 0.18 (log-odds of -1.5). It is not a calibrated probability: a wrong frame can score 0.99.
+`score` is the verifier's probability of "Yes" against "No" for the returned frame, from 0 to 1. A match is accepted above 0.05 (log-odds of -3). It is not a calibrated probability: a wrong frame can score 0.99.
 
 When no candidate passes, the answer is `{"id": "...", "status": "NOT_FOUND"}`.
 
-With `--candidates 0` there is no verifier, `status` is always `FOUND`, and `score` is the retrieval score: 0.5 x cosine(query, whole frame) + 0.5 x the best cosine among that frame's views.
+With `--candidates 0` there is no verifier, `status` is always `FOUND`, and `score` is the retrieval score: 0.5 x cosine(query, whole frame) + 0.5 x the best cosine among that frame's views, adjusted for order if the query gives one.
 
-## Results at checkpoint 3
+## Results at checkpoint 4
 
-| | Baseline | Improved |
+| | Checkpoint 3 | Final |
 |---|---|---|
-| 20 supplied queries, correct | 13 | 14 |
-| False matches rejected | 0 of 4 | 4 of 4 |
-| Correct matches lost | | 3 (Q07, Q11, Q12) |
-| 28 fresh queries, not used for tuning, correct | 10 | 24 |
+| 24 public queries, correct | 14 | 16 |
+| 8 unseen order queries, correct | 3 | 6 |
+| 12 unseen queries with nothing to find, rejected | 12 | 12 |
+| Warm query, median / p95 | 6.0 / 6.1 s | 4.3 / 4.5 s |
 
-A query takes about 7 seconds on a laptop CPU, up from 0.07.
-
-- [NOTES.md](NOTES.md): the rejection rule, how it was chosen, full comparison and limits
+- [NOTES.md](NOTES.md): the report, with measurements, trade-off, two failure analyses and limits
 - [contact_sheet.jpg](contact_sheet.jpg): the answer for each query
-- Both sets of answers: [before](results/checkpoint3/baseline_answers.json), [after](results/checkpoint3/improved_answers.json)
+- Answers: [final](answers.json), [baseline](results/checkpoint4/baseline_answers.json)
 
-To reproduce the baseline, check out commit `7393628` and run the same two commands with the `queries.json` from this version.
+To repeat the timings: `python eval/benchmark.py --index index --queries queries.json --out results/checkpoint4/final`. Add `--preview-size 0` to turn the two-step check off. To reproduce the baseline system, check out commit `1df6f04`.
 
 ## Layout
 

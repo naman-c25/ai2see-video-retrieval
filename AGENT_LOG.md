@@ -31,3 +31,13 @@ I used Claude Code as the coding agent.
 **Decision.** Lower the cut-off and check fewer candidates instead. Because the first test queries had now been used, 28 new ones were written and committed before being scored. They are the independent result.
 
 **Also caught.** Shrinking a larger verifier model to 8-bit numbers made it faster but pushed its answers towards the middle, and some flipped from no to yes. A comparison with the original model showed this. The smaller model now used runs unmodified.
+
+## Checkpoint 4
+
+**Instruction.** Freeze and time the checkpoint 3 system on all 24 queries, then add event order and make one measured speed improvement without losing evidence quality.
+
+**Check.** The agent suggested smaller images for the verifier. Scored on 98 labelled queries, 384 and 320 pixels each let in two false matches with high confidence, which the full size rejects.
+
+**Decision.** Changed the suggestion: small images only choose which candidate to check, and the full-size check still decides. Same quality on the 98 queries, 28% less time per query.
+
+**Also caught.** For Q23, a reworded question made the verifier accept the right frame. The same wording was also accepted at a moment when the bag was still on the floor, so the rewording was not used.

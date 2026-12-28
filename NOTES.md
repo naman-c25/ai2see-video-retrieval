@@ -1,86 +1,79 @@
-# Notes, checkpoint 3: when to return nothing
+# Report, checkpoint 4: event order and faster repeated search
 
-Earlier notes: [checkpoint 1](results/checkpoint1/NOTES.md), [checkpoint 2](results/checkpoint2/NOTES.md).
+Earlier notes: [checkpoint 1](results/checkpoint1/NOTES.md), [checkpoint 2](results/checkpoint2/NOTES.md), [checkpoint 3](results/checkpoint3/NOTES.md).
 
-**Result on the 20 supplied queries.** 14 are correct, against 13 for the frozen checkpoint 2 system. All 4 false matches are now rejected, but 3 correct matches are lost (Q07, Q11, Q12). On 28 fresh queries that played no part in choosing the rule, 24 are correct, against 10.
+**Result.** 16 of the 24 public queries are correct, against 14 for the frozen checkpoint 3 system. Q21 and Q24 are gained and none is lost. The median warm query takes 4.3 s instead of 6.0 s (28% less). "Correct" means the frame lies inside the interval I labelled by eye, or `NOT_FOUND` when nothing matches.
 
-"Correct" means the frame lies inside the interval I labelled by eye, or `NOT_FOUND` when nothing in the clips matches.
+## Measurements
 
-## The rule
+Same laptop (AMD 8-core CPU, no GPU, 8 threads), same index, same 24 queries, 448-pixel verification in all three.
 
-1. Retrieval is unchanged. It proposes the 3 best frames, at least 2 seconds apart.
-2. For each, the best-matching tile is cut out with some surroundings (1.5 times its size). A small vision-language model, Qwen3.5-0.8B, is asked: *Does this image show the following: "..."? Every detail must match. Answer Yes or No.*
-3. The evidence is the log-odds of "Yes" against "No". The candidate with the highest value is returned if it is above **-1.5**. Otherwise the answer is `NOT_FOUND`.
+| | Checkpoint 3 | Final, two-step check off | **Final** |
+|---|---|---|---|
+| Warm median per query | 6.00 s | 5.75 s | **4.35 s** |
+| Warm p95 per query | 6.12 s | 6.28 s | **4.51 s** |
+| New process to first answer | 21.5 s | | 21.2 s |
+| Public queries correct | 14 of 24 | | 16 of 24 |
 
-**Why not a threshold on the retrieval score?** I tried that first. On 30 calibration queries, a present query outscored an absent one only 38% of the time, which is worse than guessing. Six variants of the score did no better than 62% ([table](results/checkpoint3/score_rejection.md)). The score says which frame fits best, not whether any frame fits.
+| Index (unchanged) | |
+|---|---|
+| Indexed frames | 240 (4 videos, 1 per second) |
+| Build time | 97.7 s, of which 83.0 s is feature extraction |
+| Size on disk | 47.1 MB, almost all of it stored frames |
 
-## How it was selected
+- **Warm:** one warm-up query, then three passes of all 24, each query timed alone (`eval/benchmark.py`). Timing runs from raw text to answer: text encoding, ranking, frame decoding and verification. Answers were identical in every pass.
+- **Cold:** median of three new processes per version, ending when a one-query run finishes. It includes imports, loading both models and one warm-up check. Model files were probably in the operating system's file cache, so a first run after a reboot is slower.
+- **Caching:** no answers or features are cached between queries. Only the models and the index embeddings stay in memory.
 
-| Step | Queries used | Outcome |
+## The bottleneck and the one improvement
+
+Verification takes nearly all of a query. Profiling one check showed about 65% in the language model and 35% in the vision part, mostly plain matrix multiplication. The levers were therefore fewer image tokens or fewer checks.
+
+**Two-step check.** All 3 candidates are first shown at 256 pixels, in one batch. Only the most convincing one is checked at 448 pixels, and that check alone decides `FOUND` or `NOT_FOUND`.
+
+I compared options on the 98 labelled queries from checkpoints 2 and 3 (55 present, 43 absent), at the old cut-off:
+
+| Option | Correct of 55 | False matches of 43 |
 |---|---|---|
-| Rule 1: 5 candidates, cut-off 0 | Calibration: D01-D15 present, N01-N15 absent | 10 of 15 present correct (baseline 9), 15 of 15 absent rejected |
-| Rule 1 measured once | Supplied Q01-Q20, held-out H01-H10 and X01-X10 | All 14 absent rejected, but 5 correct matches lost |
-| Rule 2: 3 candidates, cut-off -1.5 | All 70 queries above, now used as development data | 28 of 41 present correct (baseline 30), 29 of 29 absent rejected |
-| Rule 2 measured once | **Fresh** F01-F14 present, Y01-Y14 absent | The table below |
+| All candidates at 448 (checkpoint 3) | 38 | 0 |
+| All at 384 | 37 | 2 |
+| All at 320 | 37 | 2 |
+| **256 first, then the best at 448** | **38** | **0** |
 
-The fresh queries were written and committed (`f9cbada`) before the rule was changed, and scored after it was frozen (`0082ddd`). The supplied 20 helped choose rule 2, so **their result is not an independent test. The fresh set is.** All labels are in `eval/labels.json` and `eval/rejection_labels.json`.
+The last row is computed from saved scores of both sizes ([size_choice.md](results/checkpoint4/size_choice.md) has the others).
 
-After rule 1 I thought matches were lost because a crop hides the scene, for example the parking lot around the hydrant. That was mostly wrong. Asking about the whole frame, or combining both, found at most one more match, accepted absent queries (N09, N11), and doubled the cost. Lowering the cut-off was simpler and better ([table](results/checkpoint3/rule_choice.md)). At 3 candidates, no development query with nothing to find scored above -3.7. The cut-off of -1.5 leaves a margin above that.
+**Trade-off.** If the small image ranks a wrong candidate first, the right one is never checked in detail. That cost no correct answer here, but the chosen frame often changes, and a query can be accepted with a lower score (Q02 went from 0.99 to 0.62).
 
-## Baseline and improved
+## Event order
 
-| | Supplied, baseline | Supplied, improved | Fresh, baseline | Fresh, improved |
-|---|---|---|---|---|
-| Present, correct | 13 of 16 | 10 of 16 | 10 of 14 | 10 of 14 |
-| Absent, rejected | 0 of 4 | 4 of 4 | 0 of 14 | 14 of 14 |
-| **Total correct** | **13 of 20** | **14 of 20** | **10 of 28** | **24 of 28** |
-| Correct matches lost | | Q07, Q11, Q12 | | F11 |
-| Matches gained | | none | | F12 |
+"X after Y" was handled by ignoring Y. Now both events are scored. A frame gains when Y fits some *earlier* frame of the same video better than it fits this one. For "before", it is a later frame. So Y must have happened on the right side, and must no longer, or not yet, be visible.
 
-| Query | Expected | Baseline | Improved | Change |
-|---|---|---|---|---|
-| Q01 waiting area | V1 | V1 @ 42 s, correct | V1 @ 42 s, correct | |
-| Q02 bus | V2 | V2 @ 17 s, correct | V2 @ 19 s, correct | |
-| Q03 bicycle | V2 | V2 @ 38 s, correct | V2 @ 35 s, correct | |
-| Q04 pink bench | V1 | V1 @ 12 s, correct | V1 @ 28 s, correct | |
-| Q05 pedestrian | V2 | V2 @ 58 s, correct | V2 @ 56 s, correct | |
-| Q06 camouflage backpack | V1 | V1 @ 56 s, correct | V1 @ 43 s, correct | |
-| Q07 fire hydrant | V2 | V2 @ 42 s, correct | NOT_FOUND, wrong | **match lost** |
-| Q08 drink dispensers | V3 | V3 @ 16 s, correct | V3 @ 16 s, correct | |
-| Q09 orange snacks | V4 | V4 @ 56 s, correct | V4 @ 15 s, correct | |
-| Q10 red top, left of chairs | V3, 0-12 s | V3 @ 48 s, wrong | V3 @ 46 s, wrong | |
-| Q11 bending over a bag | V4, 26-36 s | V4 @ 31 s, correct | NOT_FOUND, wrong | **match lost** |
-| Q12 reaching for drinks | V3, 43-54 s | V3 @ 50 s, correct | NOT_FOUND, wrong | **match lost** |
-| Q13 getting up | V4, 9-10 s | V4 @ 12 s, wrong | V4 @ 8 s, wrong | |
-| Q14 cyclist in the gym | nothing | V3 @ 50 s, wrong | NOT_FOUND, correct | false match rejected |
-| Q15 sign on a pole | V1 | V1 @ 42 s, correct | V1 @ 9 s, correct | |
-| Q16 yellow school bus | nothing | V2 @ 17 s, wrong | NOT_FOUND, correct | false match rejected |
-| Q17 handbag | V1 | V1 @ 56 s, correct | V1 @ 58 s, correct | |
-| Q18 motorcycle helmet | nothing | V4 @ 59 s, wrong | NOT_FOUND, correct | false match rejected |
-| Q19 exchange over the table | V4, 51 s | V4 @ 38 s, wrong | NOT_FOUND, wrong | still missed |
-| Q20 bicycle by the bench | nothing | V1 @ 26 s, wrong | NOT_FOUND, correct | false match rejected |
+I also lowered the cut-off from -1.5 to -3, because correct frames of new development queries scored between the two, while the highest of 43 absent queries scored -3.9.
 
-Per-query log-odds: [supplied](results/checkpoint3/supplied.json), [fresh](results/checkpoint3/final.json), [rule 1](results/checkpoint3/rule1). Frames: [contact_sheet.jpg](contact_sheet.jpg).
+Both choices were frozen in commit `0d47dd7`, then measured once on new queries:
 
-## Cost
-
-On an 8-core laptop CPU:
-
-| | Baseline | Improved |
+| Unseen test | Checkpoint 3 | Final |
 |---|---|---|
-| Median time per query | about 0.07 s | 7.2 s |
-| Start-up of `search` | 4.8 s | 10.5 s |
-| Index size | 3.4 MB | 47 MB |
+| 8 order queries ("the lift **before** the bus", "**after** the bus") | 3 | 6 |
+| 12 queries with nothing to find | 12 rejected | 12 rejected |
 
-`search` peaked at 5.9 GB of memory. The index now keeps a 720-pixel JPEG of each sampled frame, because `search` is not given the videos. Checking 5 candidates instead of 3 took 9.6 s for one more correct answer out of 41. `--candidates 0` turns rejection off and gives the baseline behaviour.
+The nearest absent query scored -3.3, so the lower cut-off has little margin left.
+
+## Two failures
+
+[Probe results](results/checkpoint4/failure_probe.md), from `eval/probe_failures.py`.
+
+**Q22, returned V2 @ 17 s, should be about 18 to 22 s.** "The bus crossing in front of the orange lift." At 17 s the bus is still approaching, and the lift is fully visible. The verifier says yes only there (0.2). At 18 and 19 s, when the bus does pass in front, it scores -7.3 and -6.5, because the bus hides the lift. The model checks that both objects are visible, not that one covers the other. The order part ("before the cyclist") is right.
+
+**Q23, returned NOT_FOUND, should be V4 from 36 s.** "The customer upright again with the bag on their shoulder." Retrieval does propose V4 @ 56 s, which is correct, but the verifier rejects it (-4.8). The wording is a cause: "a person standing at a snack table with a black bag on their shoulder" scores 2.1 on the same frame. It also scores 3.7 at 30 s, though, when the bag is on the floor. Rewording would turn this into a match without making the check reliable, so I left it.
+
+## An AI suggestion I rejected
+
+The agent first proposed shrinking the verifier's images, the simplest speed-up. The 98-query comparison showed that 384 and 320 pixels each accepted two queries with nothing to find, with log-odds up to 6.1, so no cut-off could remove them. The suggestion was changed: small images may choose a candidate but never decide.
 
 ## Limits
 
-- **Detailed and small-object queries are the ones wrongly rejected.** Q07 is a tiny hydrant. Q11 lists four details about one person. Q12 is a brief reach seen from across a gym. Q07 scores -6.4, well inside the range of absent queries. Q11 and Q12 score about -3.4, close to the highest absent ones (-3.7 in development, -3.9 in the fresh set), so a cut-off low enough to accept them would leave almost no margin.
-- **The verifier can agree with a wrong frame.** Q10 passes with 0.99 although the person is not left of the chairs. It does not check positions reliably, and one frame cannot show "getting up" (Q13).
-- **Order is not verified.** "After the bus and bicycle are gone" is still dropped from Q05, which passes by only 0.4.
-- **All evidence comes from four clips.** The fresh queries are new, the footage is not. I wrote the absent queries, and real ones may be harder to reject. 14 of 14 rejected does not mean the error rate is zero.
-
-## Tests
-
-`python -m pytest` runs 39 fast tests. New ones cover the `NOT_FOUND` format, choosing a lower-ranked candidate that the verifier prefers, the crop staying inside the frame, and drawing `NOT_FOUND` on the contact sheet.
+- Still wrong: Q07, Q11, Q12, Q19 and Q23 are rejected although present. Q10, Q13 and Q22 return the wrong moment.
+- Order is a ranking preference, not a proof. If Y never happens, X can still be returned. Motion and direction ("getting up", "walking left") are not checked, as each check sees one frame.
+- One frame per second can miss events shorter than a second.
+- All tests use the same four clips. Results on a new collection may be lower.

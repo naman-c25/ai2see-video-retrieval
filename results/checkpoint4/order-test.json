@@ -1,0 +1,546 @@
+{
+ "summary": {
+  "present": 8,
+  "absent": 12,
+  "baseline_present_correct": 5,
+  "improved_present_correct": 6,
+  "false_matches_rejected": 12,
+  "correct_matches_lost": [],
+  "matches_gained": [
+   "T6"
+  ],
+  "present_but_not_found": [],
+  "present_wrong_moment": [
+   "T3",
+   "T8"
+  ],
+  "false_matches_left": [],
+  "median_seconds": 4.35
+ },
+ "queries": [
+  {
+   "id": "T1",
+   "text": "Show the orange boom lift after the white bus has driven away.",
+   "present": true,
+   "baseline": {
+    "id": "T1",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 45.0,
+    "score": 0.1393
+   },
+   "improved": {
+    "id": "T1",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 41.0,
+    "score": 0.9979
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    7.55,
+    8.08,
+    6.76,
+    6.15
+   ],
+   "seconds": 4.79
+  },
+  {
+   "id": "T2",
+   "text": "Show the orange boom lift before the white bus drives past.",
+   "present": true,
+   "baseline": {
+    "id": "T2",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 12.0,
+    "score": 0.1424
+   },
+   "improved": {
+    "id": "T2",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 12.0,
+    "score": 0.9983
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    7.52,
+    7.15,
+    7.1,
+    6.38
+   ],
+   "seconds": 4.23
+  },
+  {
+   "id": "T3",
+   "text": "Show the drinks table before someone in light blue reaches toward it.",
+   "present": true,
+   "baseline": {
+    "id": "T3",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 1.0,
+    "score": 0.0825
+   },
+   "improved": {
+    "id": "T3",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 3.0,
+    "score": 0.9957
+   },
+   "baseline_correct": false,
+   "improved_correct": false,
+   "log_odds": [
+    6.7,
+    8.27,
+    6.68,
+    5.43
+   ],
+   "seconds": 4.37
+  },
+  {
+   "id": "T4",
+   "text": "Show the customer in the black jacket standing at the snack table before bending over a bag.",
+   "present": true,
+   "baseline": {
+    "id": "T4",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 11.0,
+    "score": 0.1274
+   },
+   "improved": {
+    "id": "T4",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 11.0,
+    "score": 0.6529
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    4.95,
+    4.28,
+    4.06,
+    0.63
+   ],
+   "seconds": 4.47
+  },
+  {
+   "id": "T5",
+   "text": "Show the customer in the black jacket standing at the snack table after bending over a bag.",
+   "present": true,
+   "baseline": {
+    "id": "T5",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 36.0,
+    "score": 0.1224
+   },
+   "improved": {
+    "id": "T5",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 36.0,
+    "score": 0.93
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    4.96,
+    1.58,
+    2.3,
+    2.59
+   ],
+   "seconds": 4.35
+  },
+  {
+   "id": "T6",
+   "text": "Show the parked cars after a person on a bicycle has gone by.",
+   "present": true,
+   "baseline": {
+    "id": "T6",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 37.0,
+    "score": 0.1651
+   },
+   "improved": {
+    "id": "T6",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 44.0,
+    "score": 0.9589
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    5.4,
+    6.53,
+    4.53,
+    3.15
+   ],
+   "seconds": 4.23
+  },
+  {
+   "id": "T7",
+   "text": "Before the cyclist appears, show the parked cars.",
+   "present": true,
+   "baseline": {
+    "id": "T7",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 1.0,
+    "score": 0.1602
+   },
+   "improved": {
+    "id": "T7",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 5.0,
+    "score": 0.961
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    4.66,
+    4.13,
+    5.27,
+    3.2
+   ],
+   "seconds": 4.2
+  },
+  {
+   "id": "T8",
+   "text": "After a man in black walks across the gym floor, show two people standing beside the drinks table.",
+   "present": true,
+   "baseline": {
+    "id": "T8",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 39.0,
+    "score": 0.1143
+   },
+   "improved": {
+    "id": "T8",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 39.0,
+    "score": 0.9741
+   },
+   "baseline_correct": false,
+   "improved_correct": false,
+   "log_odds": [
+    5.75,
+    5.29,
+    5.42,
+    3.63
+   ],
+   "seconds": 4.37
+  },
+  {
+   "id": "Z01",
+   "text": "Find a delivery truck unloading boxes in the parking lot.",
+   "present": false,
+   "baseline": {
+    "id": "Z01",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 49.0,
+    "score": 0.1354
+   },
+   "improved": {
+    "id": "Z01",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -4.18,
+    -4.63,
+    -7.71,
+    -4.14
+   ],
+   "seconds": 4.35
+  },
+  {
+   "id": "Z02",
+   "text": "Show a person in a blue jacket riding a scooter past the red SUV.",
+   "present": false,
+   "baseline": {
+    "id": "Z02",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 49.0,
+    "score": 0.153
+   },
+   "improved": {
+    "id": "Z02",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -9.93,
+    -10.34,
+    -9.27,
+    -8.53
+   ],
+   "seconds": 4.39
+  },
+  {
+   "id": "Z03",
+   "text": "Find a person holding a baby in the waiting room.",
+   "present": false,
+   "baseline": {
+    "id": "Z03",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 20.0,
+    "score": 0.1204
+   },
+   "improved": {
+    "id": "Z03",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -8.2,
+    -8.66,
+    -7.82,
+    -7.99
+   ],
+   "seconds": 4.52
+  },
+  {
+   "id": "Z04",
+   "text": "Show a man drinking from a red cup on the pink bench.",
+   "present": false,
+   "baseline": {
+    "id": "Z04",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 12.0,
+    "score": 0.0794
+   },
+   "improved": {
+    "id": "Z04",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -7.5,
+    -5.87,
+    -7.16,
+    -5.97
+   ],
+   "seconds": 4.43
+  },
+  {
+   "id": "Z05",
+   "text": "Find a row of blue lockers in the hallway.",
+   "present": false,
+   "baseline": {
+    "id": "Z05",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 7.0,
+    "score": 0.1317
+   },
+   "improved": {
+    "id": "Z05",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -4.58,
+    -7.24,
+    -6.28,
+    -6.13
+   ],
+   "seconds": 4.38
+  },
+  {
+   "id": "Z06",
+   "text": "Show a person in a yellow vest directing traffic.",
+   "present": false,
+   "baseline": {
+    "id": "Z06",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 57.0,
+    "score": 0.111
+   },
+   "improved": {
+    "id": "Z06",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -10.63,
+    -10.87,
+    -10.57,
+    -8.52
+   ],
+   "seconds": 4.31
+  },
+  {
+   "id": "Z07",
+   "text": "Find someone playing table tennis in the gym.",
+   "present": false,
+   "baseline": {
+    "id": "Z07",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 50.0,
+    "score": 0.1265
+   },
+   "improved": {
+    "id": "Z07",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -6.15,
+    -7.19,
+    -5.62,
+    -6.64
+   ],
+   "seconds": 4.3
+  },
+  {
+   "id": "Z08",
+   "text": "Show a person climbing a rope in the gym.",
+   "present": false,
+   "baseline": {
+    "id": "Z08",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 50.0,
+    "score": 0.0847
+   },
+   "improved": {
+    "id": "Z08",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -9.42,
+    -9.83,
+    -8.03,
+    -6.98
+   ],
+   "seconds": 4.3
+  },
+  {
+   "id": "Z09",
+   "text": "Find a television showing a news programme in the waiting room.",
+   "present": false,
+   "baseline": {
+    "id": "Z09",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 14.0,
+    "score": 0.1371
+   },
+   "improved": {
+    "id": "Z09",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -4.49,
+    -4.2,
+    -5.21,
+    -3.33
+   ],
+   "seconds": 4.39
+  },
+  {
+   "id": "Z10",
+   "text": "Show a wheelchair beside the snack table.",
+   "present": false,
+   "baseline": {
+    "id": "Z10",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 3.0,
+    "score": 0.1107
+   },
+   "improved": {
+    "id": "Z10",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -1.58,
+    -5.19,
+    -0.53,
+    -6.65
+   ],
+   "seconds": 4.3
+  },
+  {
+   "id": "Z11",
+   "text": "Show a red bus passing the orange lift after the cyclist has left.",
+   "present": false,
+   "baseline": {
+    "id": "Z11",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 42.0,
+    "score": 0.1209
+   },
+   "improved": {
+    "id": "Z11",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -9.22,
+    -9.15,
+    -8.99,
+    -7.31
+   ],
+   "seconds": 4.35
+  },
+  {
+   "id": "Z12",
+   "text": "Before the customer bends over a bag, show a child standing at the snack table.",
+   "present": false,
+   "baseline": {
+    "id": "Z12",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 8.0,
+    "score": 0.1243
+   },
+   "improved": {
+    "id": "Z12",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -5.79,
+    -6.18,
+    -4.9,
+    -3.99
+   ],
+   "seconds": 4.32
+  }
+ ]
+}

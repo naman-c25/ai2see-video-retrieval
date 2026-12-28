@@ -1,5 +1,12 @@
 # Changelog
 
+## Checkpoint 4
+
+- "X after Y" and "X before Y" are ranked by event order instead of dropping Y.
+- Two-step verification: all candidates at 256 pixels, then the best at 448. `--preview-size 0` turns it off.
+- The acceptance cut-off is -3 instead of -1.5.
+- New: `eval/benchmark.py`. The index format is unchanged.
+
 ## Checkpoint 3
 
 - `search` verifies the best 3 candidates with Qwen3.5-0.8B and returns `NOT_FOUND` when none passes. New options: `--candidates`, `--threshold`, `--verifier`.
