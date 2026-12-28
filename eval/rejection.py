@@ -50,7 +50,7 @@ class Recorder:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--index", required=True)
-    parser.add_argument("--set", required=True, choices=["calibration", "heldout", "supplied"])
+    parser.add_argument("--set", required=True, choices=["calibration", "heldout", "supplied", "final"])
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
 
