@@ -22,22 +22,31 @@ def clean_query(text: str) -> str:
     return cleaned or text.strip()
 
 
-_LEADING_ORDER = re.compile(r"^(?:after|before|once|until)\b[^,]*,\s*(?P<main>.+)$", re.IGNORECASE)
-_TRAILING_ORDER = re.compile(r"^(?P<main>.+?),?\s+(?:(?:right|just|shortly|immediately)\s+)?(?:after|before|once|until)\s+.+$", re.IGNORECASE)
+_LEADING_ORDER = re.compile(r"^(?P<word>after|before|once|until)\b\s*(?P<reference>[^,]+),\s*(?P<main>.+)$", re.IGNORECASE)
+_TRAILING_ORDER = re.compile(
+    r"^(?P<main>.+?),?\s+(?:(?:right|just|shortly|immediately)\s+)?(?P<word>after|before|once|until)\s+(?P<reference>.+)$", re.IGNORECASE
+)
 
 
-def main_event(text: str) -> str:
-    """Drop a clause that only says when: "a man sits after the bus leaves" -> "a man sits".
+def split_order(text: str) -> tuple[str, str | None, str | None]:
+    """Split off a clause that only says when, giving (main event, "after"/"before", reference event).
 
+    "a man sits after the bus leaves" -> ("a man sits", "after", "the bus leaves").
     CLIP matches the things a sentence names and does not understand order or
-    absence, so "after the bus is gone" pulls it towards frames *with* the bus.
-    The order itself is not checked.
+    absence, so "after the bus is gone" would pull it towards frames *with* the
+    bus. The two events are therefore scored separately.
     """
     for pattern in (_LEADING_ORDER, _TRAILING_ORDER):
         match = pattern.match(text)
         if match and len(match["main"].split()) >= 3:
-            return clean_query(match["main"])
-    return text
+            relation = "after" if match["word"].lower() in ("after", "once") else "before"
+            return clean_query(match["main"]), relation, match["reference"].strip()
+    return text, None, None
+
+
+def main_event(text: str) -> str:
+    """The event that was asked for, without the clause that says when."""
+    return split_order(text)[0]
 
 
 def pick_device(requested: str = "auto") -> str:
