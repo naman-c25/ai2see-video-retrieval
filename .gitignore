@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# footage and derived indexes stay local
+videos/
+*.mp4
+*.avi
+*.mkv
+*.mov
+index/
+eval/cache/
+.env

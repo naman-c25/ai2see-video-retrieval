@@ -1,0 +1,18 @@
+{
+  "note": "Written by hand after watching the two clips, before any model was run. Used only by eval/, never by main.py. Intervals are [start_s, end_s] in which the requested evidence is visible.",
+  "queries": [
+    {"id": "Q01", "text": "Find the indoor waiting area with several rows of benches.", "video_id": "V1", "intervals": [[0, 60]]},
+    {"id": "Q02", "text": "Show a large white bus passing through the foreground of a parking lot.", "video_id": "V2", "intervals": [[13.5, 22.5]]},
+    {"id": "Q03", "text": "Find someone riding a bicycle between parked cars.", "video_id": "V2", "intervals": [[28.3, 38.2]]},
+    {"id": "Q04", "text": "Find a person seated on a pink or red bench near a window.", "video_id": "V1", "intervals": [[0, 60]]},
+    {"id": "Q05", "text": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone.", "video_id": "V2", "intervals": [[39.3, 42.5], [46.3, 60]]},
+    {"id": "D01", "text": "Find a cyclist next to a grassy area.", "video_id": "V2", "intervals": [[28.3, 38.2]]},
+    {"id": "D02", "text": "Show the back of a coach bus as it drives away.", "video_id": "V2", "intervals": [[16, 23.5]]},
+    {"id": "D03", "text": "Find a person on foot in a parking lot.", "video_id": "V2", "intervals": [[39.3, 42.5], [46, 60]]},
+    {"id": "D04", "text": "Find a person in pink striped leggings walking.", "video_id": "V1", "intervals": [[5.8, 13], [57.5, 60]]},
+    {"id": "D05", "text": "Show a person in a dark coat with a fur-trimmed hood walking past the benches.", "video_id": "V1", "intervals": [[0, 5.5]]},
+    {"id": "D06", "text": "Find someone standing in front of the glass double doors.", "video_id": "V1", "intervals": [[5, 8.5], [40.5, 43]]},
+    {"id": "D07", "text": "Show an orange boom lift parked outside.", "video_id": "V2", "intervals": [[0, 60]]},
+    {"id": "D08", "text": "Find a woman in a headscarf sitting with a handbag beside her.", "video_id": "V1", "intervals": [[0, 60]]}
+  ]
+}

@@ -1,0 +1,11 @@
+# Tested on Python 3.14 with the exact versions in requirements.lock.txt
+numpy>=1.26
+opencv-python-headless>=4.9
+torch>=2.4
+transformers>=5.0
+huggingface_hub>=1.0
+pytest>=8
+
+# Only needed to rerun the SigLIP2 comparison in eval/
+sentencepiece>=0.2
+protobuf>=4
