@@ -27,7 +27,8 @@ def tile_boxes(width: int, height: int, rows: int, overlap: float = 0.25) -> lis
     stride = size * (1 - overlap)
 
     def count(length: int) -> int:
-        return 1 if length <= size else int(np.ceil((length - size) / stride - 1e-3)) + 1
+        # The tolerance stops a few pixels of rounding from adding a whole row
+        return 1 if length <= size else int(np.ceil((length - size) / stride - 0.05)) + 1
 
     return [
         (x, y, x + size, y + size)
@@ -36,9 +37,23 @@ def tile_boxes(width: int, height: int, rows: int, overlap: float = 0.25) -> lis
     ]
 
 
-def frame_boxes(width: int, height: int, tile_rows: int) -> list[Box]:
-    """The whole frame first, then its tiles."""
-    return [(0, 0, width, height)] + tile_boxes(width, height, tile_rows)
+def view_levels(width: int, height: int, tile_rows: list[int]) -> list[list[Box]]:
+    """The whole frame, then one list of tiles for each entry of `tile_rows`."""
+    return [[(0, 0, width, height)]] + [tile_boxes(width, height, rows) for rows in tile_rows]
+
+
+def thumbnail(crop: np.ndarray) -> np.ndarray:
+    """Coarse grey version of a crop, used to notice change but not sensor noise."""
+    grey = cv2.cvtColor(crop, cv2.COLOR_RGB2GRAY)
+    return cv2.resize(grey, (28, 28), interpolation=cv2.INTER_AREA).astype(np.int16)
+
+
+def has_changed(current: np.ndarray, reference: np.ndarray, threshold: float) -> bool:
+    """True if any cell of the thumbnail moved by more than `threshold` grey levels.
+
+    The maximum is used, not the mean, so a small moving object is not averaged away.
+    """
+    return bool(np.abs(current - reference).max() > threshold)
 
 
 def crop_resized(frame: np.ndarray, box: Box, size: int) -> np.ndarray:

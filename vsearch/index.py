@@ -1,10 +1,13 @@
 """Build, save and load the on-disk index.
 
 index/
-  embeddings.npy  float16 [views, dim], unit length, grouped by frame
-  index.json      frame table (video, time, number of views), model identity
-                  and build statistics
-The first view of each frame is the whole frame, the rest are its tiles.
+  embeddings.npy  float16 [vectors, dim], unit length, one row per encoded crop
+  view_rows.npy   int32, the embedding row of every view of every frame
+  index.json      frame table, view layout, model identity and build statistics
+
+A frame has one whole-frame view and one or more levels of tiles. The cameras are
+often fixed, so a view that has not changed since it was last encoded points to
+the same embedding row instead of being encoded again.
 """
 from __future__ import annotations
 
@@ -16,17 +19,19 @@ from pathlib import Path
 import numpy as np
 
 from .video import list_videos, sample_frames
-from .views import crop_resized, frame_boxes
+from .views import crop_resized, has_changed, thumbnail, view_levels
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
+FILES = ("embeddings.npy", "view_rows.npy", "index.json")
 
 
 @dataclass
 class Index:
-    embeddings: np.ndarray  # [views, dim]
+    embeddings: np.ndarray  # [vectors, dim]
+    view_rows: np.ndarray  # one entry per view, frame after frame, level after level
     video_ids: list[str]  # per frame
     times: np.ndarray  # per frame, seconds
-    view_counts: np.ndarray  # per frame
+    layout: dict[str, list[int]]  # video ID -> number of views at each level
     meta: dict
 
     def save(self, folder: str | Path) -> int:
@@ -34,12 +39,11 @@ class Index:
         folder = Path(folder)
         folder.mkdir(parents=True, exist_ok=True)
         np.save(folder / "embeddings.npy", self.embeddings.astype(np.float16))
-        frames = [
-            [v, round(float(t), 3), int(n)] for v, t, n in zip(self.video_ids, self.times, self.view_counts)
-        ]
-        payload = {"format_version": FORMAT_VERSION, **self.meta, "frames": frames}
+        np.save(folder / "view_rows.npy", self.view_rows.astype(np.int32))
+        frames = [[v, round(float(t), 3)] for v, t in zip(self.video_ids, self.times)]
+        payload = {"format_version": FORMAT_VERSION, **self.meta, "layout": self.layout, "frames": frames}
         (folder / "index.json").write_text(json.dumps(payload), encoding="utf-8")
-        return sum((folder / name).stat().st_size for name in ("embeddings.npy", "index.json"))
+        return sum((folder / name).stat().st_size for name in FILES)
 
     @classmethod
     def load(cls, folder: str | Path) -> "Index":
@@ -49,22 +53,29 @@ class Index:
         meta = json.loads((folder / "index.json").read_text(encoding="utf-8"))
         if meta.pop("format_version") != FORMAT_VERSION:
             raise ValueError(f"{folder} was written by another version. Rebuild it.")
-        frames = meta.pop("frames")
+        frames, layout = meta.pop("frames"), meta.pop("layout")
         embeddings = np.load(folder / "embeddings.npy").astype(np.float32)
-        counts = np.array([f[2] for f in frames])
-        if counts.sum() != len(embeddings):
+        view_rows = np.load(folder / "view_rows.npy")
+        if len(view_rows) != sum(sum(layout[f[0]]) for f in frames) or view_rows.max() >= len(embeddings):
             raise ValueError(f"{folder} is inconsistent. Rebuild it.")
-        return cls(embeddings, [f[0] for f in frames], np.array([f[1] for f in frames]), counts, meta)
+        return cls(embeddings, view_rows, [f[0] for f in frames], np.array([f[1] for f in frames]), layout, meta)
 
 
-def build_index(videos: str | Path, encoder, fps: float, tile_rows: int, batch_size: int = 32) -> Index:
-    """Decode every video once and embed each view of each sampled frame."""
+def build_index(
+    videos: str | Path, encoder, fps: float, tile_rows: list[int], reuse_threshold: float = 0.0, batch_size: int = 32
+) -> Index:
+    """Decode every video once and embed the views of each sampled frame.
+
+    `reuse_threshold` is in grey levels (0-255). At 0 every view is encoded.
+    """
     started = time.perf_counter()
     embedded: list[np.ndarray] = []
     pending: list[np.ndarray] = []
+    view_rows: list[int] = []
     video_ids: list[str] = []
     times: list[float] = []
-    view_counts: list[int] = []
+    layout: dict[str, list[int]] = {}
+    encoded = 0
     encode_s = 0.0
 
     def flush(everything: bool = False) -> None:
@@ -77,15 +88,26 @@ def build_index(videos: str | Path, encoder, fps: float, tile_rows: int, batch_s
 
     paths = list_videos(videos)
     for path in paths:
-        before = len(times)
+        boxes: list = []
+        last: list = []  # per view: (thumbnail when last encoded, its embedding row)
         for time_s, frame in sample_frames(path, fps):
-            boxes = frame_boxes(frame.shape[1], frame.shape[0], tile_rows)
-            pending.extend(crop_resized(frame, box, encoder.image_size) for box in boxes)
-            view_counts.append(len(boxes))
+            if not boxes:
+                levels = view_levels(frame.shape[1], frame.shape[0], tile_rows)
+                layout[path.stem] = [len(level) for level in levels]
+                boxes = [box for level in levels for box in level]
+                last = [None] * len(boxes)
+            for i, box in enumerate(boxes):
+                crop = crop_resized(frame, box, encoder.image_size)
+                small = thumbnail(crop) if reuse_threshold > 0 else None
+                if small is None or last[i] is None or has_changed(small, last[i][0], reuse_threshold):
+                    pending.append(crop)
+                    last[i] = (small, encoded)
+                    encoded += 1
+                view_rows.append(last[i][1])
             video_ids.append(path.stem)
             times.append(time_s)
             flush()
-        if len(times) == before:
+        if not boxes:
             raise ValueError(f"No frames could be decoded from {path}")
     flush(everything=True)
 
@@ -96,10 +118,12 @@ def build_index(videos: str | Path, encoder, fps: float, tile_rows: int, batch_s
         "image_size": encoder.image_size,
         "sample_fps": fps,
         "tile_rows": tile_rows,
+        "reuse_threshold": reuse_threshold,
         "videos": len(paths),
         "frames_processed": len(times),
-        "images_encoded": sum(view_counts),
+        "views": len(view_rows),
+        "images_encoded": encoded,
         "index_seconds": round(time.perf_counter() - started, 2),
         "encode_seconds": round(encode_s, 2),
     }
-    return Index(np.concatenate(embedded), video_ids, np.array(times), np.array(view_counts), meta)
+    return Index(np.concatenate(embedded), np.array(view_rows), video_ids, np.array(times), layout, meta)

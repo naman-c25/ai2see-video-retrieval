@@ -8,9 +8,9 @@ import pytest
 from vsearch.contact_sheet import make_contact_sheet
 from vsearch.encoder import clean_query, main_event
 from vsearch.index import Index, build_index
-from vsearch.search import load_queries, score_frames, search
+from vsearch.search import level_scores, load_queries, score_frames, search
 from vsearch.video import list_videos, read_frame, sample_frames
-from vsearch.views import crop_resized, frame_boxes, tile_boxes
+from vsearch.views import crop_resized, has_changed, thumbnail, tile_boxes, view_levels
 
 COLOURS = {"red": (0, 0, 255), "green": (0, 255, 0), "blue": (255, 0, 0)}  # BGR
 
@@ -73,8 +73,14 @@ def test_tiles_are_square_inside_and_cover_the_frame(size, rows):
     assert covered[1:-1, 1:-1].all()
 
 
+@pytest.mark.parametrize("rows, count", [(2, 8), (3, 18)])
+def test_a_few_missing_pixel_rows_do_not_add_tiles(rows, count):
+    """V4 is 1072 pixels high. Checkpoint 1 gave it 12 tiles where 1080 gave 8."""
+    assert len(tile_boxes(1920, 1080, rows)) == len(tile_boxes(1920, 1072, rows)) == count
+
+
 def test_no_tiles_leaves_the_whole_frame():
-    assert frame_boxes(1920, 1080, 0) == [(0, 0, 1920, 1080)]
+    assert view_levels(1920, 1080, []) == [[(0, 0, 1920, 1080)]]
 
 
 def test_crop_is_rgb():
@@ -83,7 +89,7 @@ def test_crop_is_rgb():
 
 def test_index_round_trip_and_search_across_videos(videos, tmp_path):
     encoder = ColourEncoder()
-    index = build_index(videos, encoder, fps=2, tile_rows=2, batch_size=7)
+    index = build_index(videos, encoder, fps=2, tile_rows=[1, 2], batch_size=7)
     index.save(tmp_path / "index")
     loaded = Index.load(tmp_path / "index")
     queries = [{"id": "g", "text": "Find green"}, {"id": "b", "text": "Show blue"}, {"id": 3, "text": "red"}]
@@ -99,11 +105,35 @@ def test_index_round_trip_and_search_across_videos(videos, tmp_path):
 
 
 def test_scores_blend_whole_frame_and_best_view():
-    index = Index(np.array([[0.2], [0.8], [0.4], [0.3], [0.1]]), ["A", "A"], np.array([0, 1]), np.array([2, 3]), {})
+    embeddings = np.array([[0.2], [0.8], [0.4], [0.3], [0.1]])
+    index = Index(embeddings, np.array([0, 1, 1, 2, 3, 4]), ["A", "A"], np.array([0, 1]), {"A": [1, 2]}, {})
     query = np.array([1.0])
+    assert level_scores(index, query).tolist() == [[0.2, 0.8], [0.4, 0.3]]
     assert score_frames(index, query, 0) == pytest.approx([0.2, 0.4])
     assert score_frames(index, query, 1) == pytest.approx([0.8, 0.4])
     assert score_frames(index, query, 0.5) == pytest.approx([0.5, 0.4])
+
+
+def test_unchanged_views_are_encoded_once(videos):
+    encoder = ColourEncoder()
+    full = build_index(videos, encoder, fps=5, tile_rows=[2])
+    reused = build_index(videos, encoder, fps=5, tile_rows=[2], reuse_threshold=12)
+    assert full.meta["images_encoded"] == full.meta["views"] == reused.meta["views"]
+    assert reused.meta["images_encoded"] < full.meta["images_encoded"] / 2
+    for text in COLOURS:
+        query = encoder.encode_texts([text])[0]
+        assert score_frames(reused, query, 0.5) == pytest.approx(score_frames(full, query, 0.5), abs=0.02)
+
+
+def test_reuse_notices_a_small_object_but_not_noise():
+    """A cyclist-sized change must trigger encoding even when the rest of the tile is still."""
+    rng = np.random.default_rng(0)
+    still = np.full((224, 224, 3), 120, np.uint8)
+    noisy = np.clip(still + rng.normal(0, 4, still.shape), 0, 255).astype(np.uint8)
+    moved = still.copy()
+    moved[100:116, 60:72] = 30
+    assert not has_changed(thumbnail(noisy), thumbnail(still), 12)
+    assert has_changed(thumbnail(moved), thumbnail(still), 12)
 
 
 @pytest.mark.parametrize("raw, cleaned", [
@@ -138,4 +168,4 @@ def test_bad_inputs_are_reported(tmp_path):
         load_queries(tmp_path / "q.json")
     (tmp_path / "bad.mp4").write_text("not a video")
     with pytest.raises(ValueError):
-        build_index(tmp_path, ColourEncoder(), 1, 0)
+        build_index(tmp_path, ColourEncoder(), 1, [])

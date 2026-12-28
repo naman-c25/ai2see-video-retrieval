@@ -1,4 +1,4 @@
-"""Compare models, crops and sampling rates on the hand-labelled development queries.
+"""Checkpoint 1 experiment. Compare models, crops and sampling rates on the hand-labelled development queries.
 
     python eval/experiment.py embed --videos videos --model openai/clip-vit-base-patch32
     python eval/experiment.py report
@@ -21,7 +21,7 @@ sys.path.insert(0, str(HERE.parent))
 
 from vsearch.encoder import Encoder, clean_query, main_event  # noqa: E402
 from vsearch.video import list_videos, sample_frames  # noqa: E402
-from vsearch.views import crop_resized, frame_boxes  # noqa: E402
+from vsearch.views import crop_resized, tile_boxes  # noqa: E402
 
 CACHE = HERE / "cache"
 QUERIES = json.loads((HERE / "labels.json").read_text(encoding="utf-8"))["queries"]
@@ -34,7 +34,7 @@ def embed(videos: str, model: str) -> None:
         for t, frame in sample_frames(path, 2):
             h, w = frame.shape[:2]
             centre = ((w - h) // 2, 0, (w - h) // 2 + h, h)
-            boxes = [centre] + frame_boxes(w, h, 2)
+            boxes = [centre, (0, 0, w, h)] + tile_boxes(w, h, 2)
             images += [crop_resized(frame, b, encoder.image_size) for b in boxes]
             ids.append(path.stem)
             times.append(t)

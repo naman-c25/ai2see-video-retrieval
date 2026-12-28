@@ -20,13 +20,18 @@ def load_queries(path: str | Path) -> list[dict]:
     return queries
 
 
+def level_scores(index: Index, query: np.ndarray) -> np.ndarray:
+    """[frames, levels]: the best cosine similarity within each level of views."""
+    similarity = (index.embeddings @ query)[index.view_rows]
+    counts = np.array([index.layout[v] for v in index.video_ids])
+    starts = np.concatenate([[0], np.cumsum(counts.ravel())[:-1]])
+    return np.maximum.reduceat(similarity, starts).reshape(counts.shape)
+
+
 def score_frames(index: Index, query: np.ndarray, tile_weight: float) -> np.ndarray:
-    """One score per frame: a blend of whole-frame and best-tile cosine similarity."""
-    similarity = index.embeddings @ query
-    starts = np.concatenate([[0], np.cumsum(index.view_counts)[:-1]])
-    whole = similarity[starts]
-    best = np.maximum.reduceat(similarity, starts)
-    return (1 - tile_weight) * whole + tile_weight * best
+    """One score per frame: a blend of whole-frame and best-view cosine similarity."""
+    levels = level_scores(index, query)
+    return (1 - tile_weight) * levels[:, 0] + tile_weight * levels.max(axis=1)
 
 
 def search(index: Index, encoder, queries: list[dict], tile_weight: float) -> list[dict]:
