@@ -22,13 +22,17 @@ def make_contact_sheet(videos: str | Path, queries: list[dict], answers: list[di
     cells = []
     for a in answers:
         cell = np.full((HEIGHT + CAPTION, WIDTH, 3), 255, np.uint8)
-        frame = read_frame(paths[a["video_id"]], a["time_s"])
+        found = a["status"] == "FOUND"
+        frame = read_frame(paths[a["video_id"]], a["time_s"]) if found else None
         if frame is not None:
             scale = min(WIDTH / frame.shape[1], HEIGHT / frame.shape[0])
             small = cv2.resize(frame, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)[:HEIGHT, :WIDTH]
             x = (WIDTH - small.shape[1]) // 2
             cell[: small.shape[0], x : x + small.shape[1]] = small
-        _write(cell, f"{a['id']}   {a['video_id']} @ {a['time_s']:.2f} s   score {a['score']:.3f}", HEIGHT + 28, 0.75, (0, 0, 0))
+        result = f"{a['video_id']} @ {a['time_s']:.2f} s   score {a['score']:.3f}" if found else "NOT FOUND"
+        if not found:
+            cell[:HEIGHT] = 225
+        _write(cell, f"{a['id']}   {result}", HEIGHT + 28, 0.75, (0, 0, 0))
         for i, line in enumerate(textwrap.wrap(texts[a["id"]], 82)[:2]):
             _write(cell, line, HEIGHT + 56 + 24 * i, 0.55, (90, 90, 90))
         cells.append(cell)

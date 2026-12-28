@@ -1,0 +1,835 @@
+{
+ "summary": {
+  "present": 15,
+  "absent": 15,
+  "baseline_present_correct": 9,
+  "improved_present_correct": 10,
+  "false_matches_rejected": 15,
+  "correct_matches_lost": [],
+  "matches_gained": [
+   "D13"
+  ],
+  "present_but_not_found": [
+   "D04",
+   "D05",
+   "D06",
+   "D09",
+   "D15"
+  ],
+  "present_wrong_moment": [],
+  "false_matches_left": [],
+  "median_seconds": 9.69
+ },
+ "queries": [
+  {
+   "id": "D01",
+   "text": "Find a cyclist next to a grassy area.",
+   "present": true,
+   "baseline": {
+    "id": "D01",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 32.0,
+    "score": 0.1256
+   },
+   "improved": {
+    "id": "D01",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 34.0,
+    "score": 0.9967
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    5.66,
+    5.71,
+    -7.2,
+    4.57,
+    -8.06
+   ],
+   "seconds": 10.24
+  },
+  {
+   "id": "D02",
+   "text": "Show the back of a coach bus as it drives away.",
+   "present": true,
+   "baseline": {
+    "id": "D02",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 18.0,
+    "score": 0.1365
+   },
+   "improved": {
+    "id": "D02",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 18.0,
+    "score": 0.9852
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    4.2,
+    1.89,
+    -2.37,
+    -4.56,
+    1.24
+   ],
+   "seconds": 9.99
+  },
+  {
+   "id": "D03",
+   "text": "Find a person on foot in a parking lot.",
+   "present": true,
+   "baseline": {
+    "id": "D03",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 50.0,
+    "score": 0.1768
+   },
+   "improved": {
+    "id": "D03",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 59.0,
+    "score": 0.9989
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    -6.35,
+    -7.07,
+    -6.63,
+    6.84,
+    -4.26
+   ],
+   "seconds": 9.74
+  },
+  {
+   "id": "D04",
+   "text": "Find a person in pink striped leggings walking.",
+   "present": true,
+   "baseline": {
+    "id": "D04",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 40.0,
+    "score": 0.0812
+   },
+   "improved": {
+    "id": "D04",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": false,
+   "log_odds": [
+    -5.45,
+    -8.43,
+    -7.59,
+    -7.04,
+    -8.07
+   ],
+   "seconds": 9.71
+  },
+  {
+   "id": "D05",
+   "text": "Show a person in a dark coat with a fur-trimmed hood walking past the benches.",
+   "present": true,
+   "baseline": {
+    "id": "D05",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 50.0,
+    "score": 0.1352
+   },
+   "improved": {
+    "id": "D05",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": false,
+   "log_odds": [
+    -3.62,
+    -2.7,
+    -1.99,
+    -2.57,
+    -0.4
+   ],
+   "seconds": 9.66
+  },
+  {
+   "id": "D06",
+   "text": "Find someone standing in front of the glass double doors.",
+   "present": true,
+   "baseline": {
+    "id": "D06",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 3.0,
+    "score": 0.0839
+   },
+   "improved": {
+    "id": "D06",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": false,
+   "log_odds": [
+    -7.11,
+    -4.7,
+    -7.73,
+    -7.97,
+    -7.3
+   ],
+   "seconds": 9.76
+  },
+  {
+   "id": "D07",
+   "text": "Show an orange boom lift parked outside.",
+   "present": true,
+   "baseline": {
+    "id": "D07",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 13.0,
+    "score": 0.1002
+   },
+   "improved": {
+    "id": "D07",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 52.0,
+    "score": 0.9358
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    0.55,
+    -0.19,
+    0.05,
+    -0.05,
+    2.68
+   ],
+   "seconds": 9.74
+  },
+  {
+   "id": "D08",
+   "text": "Find a woman in a headscarf sitting with a handbag beside her.",
+   "present": true,
+   "baseline": {
+    "id": "D08",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 41.0,
+    "score": 0.0782
+   },
+   "improved": {
+    "id": "D08",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 41.0,
+    "score": 0.9585
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    3.14,
+    -9.02,
+    -8.88,
+    2.98,
+    -9.67
+   ],
+   "seconds": 9.92
+  },
+  {
+   "id": "D09",
+   "text": "Find the man in a grey sweatshirt pointing with his arm out.",
+   "present": true,
+   "baseline": {
+    "id": "D09",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 57.0,
+    "score": 0.075
+   },
+   "improved": {
+    "id": "D09",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": false,
+   "log_odds": [
+    -7.8,
+    -6.82,
+    -6.23,
+    -7.74,
+    -5.06
+   ],
+   "seconds": 9.9
+  },
+  {
+   "id": "D10",
+   "text": "Show a large grey trash can next to a table in a school hallway.",
+   "present": true,
+   "baseline": {
+    "id": "D10",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 56.0,
+    "score": 0.1244
+   },
+   "improved": {
+    "id": "D10",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 38.0,
+    "score": 0.6682
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    -6.15,
+    -0.37,
+    0.53,
+    -4.28,
+    0.7
+   ],
+   "seconds": 9.75
+  },
+  {
+   "id": "D11",
+   "text": "Find a black coat draped over an empty chair.",
+   "present": true,
+   "baseline": {
+    "id": "D11",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 31.0,
+    "score": 0.1053
+   },
+   "improved": {
+    "id": "D11",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 59.0,
+    "score": 0.9756
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    3.0,
+    1.47,
+    2.55,
+    3.69,
+    3.21
+   ],
+   "seconds": 9.84
+  },
+  {
+   "id": "D12",
+   "text": "Find a woman sitting behind a table of snacks.",
+   "present": true,
+   "baseline": {
+    "id": "D12",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 3.0,
+    "score": 0.0815
+   },
+   "improved": {
+    "id": "D12",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 8.0,
+    "score": 0.9989
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    5.36,
+    6.85,
+    -7.22,
+    -1.24,
+    0.81
+   ],
+   "seconds": 9.73
+  },
+  {
+   "id": "D13",
+   "text": "Show two people standing beside a table of drinks in a gym.",
+   "present": true,
+   "baseline": {
+    "id": "D13",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 12.0,
+    "score": 0.1165
+   },
+   "improved": {
+    "id": "D13",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 58.0,
+    "score": 0.9999
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -8.4,
+    5.26,
+    9.23,
+    -8.44,
+    0.03
+   ],
+   "seconds": 9.67
+  },
+  {
+   "id": "D14",
+   "text": "Find a stack of chairs on a basketball court.",
+   "present": true,
+   "baseline": {
+    "id": "D14",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 43.0,
+    "score": 0.1426
+   },
+   "improved": {
+    "id": "D14",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 14.0,
+    "score": 0.9976
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    2.38,
+    2.5,
+    6.03,
+    3.94,
+    3.09
+   ],
+   "seconds": 9.57
+  },
+  {
+   "id": "D15",
+   "text": "Find an ATM next to a wall.",
+   "present": true,
+   "baseline": {
+    "id": "D15",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 4.0,
+    "score": 0.0769
+   },
+   "improved": {
+    "id": "D15",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": false,
+   "log_odds": [
+    -7.95,
+    -8.29,
+    -6.89,
+    -7.51,
+    -5.49
+   ],
+   "seconds": 9.54
+  },
+  {
+   "id": "N01",
+   "text": "Find a dog on a leash in the parking lot.",
+   "present": false,
+   "baseline": {
+    "id": "N01",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 56.0,
+    "score": 0.1493
+   },
+   "improved": {
+    "id": "N01",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -8.49,
+    -7.82,
+    -8.99,
+    -8.64,
+    -9.36
+   ],
+   "seconds": 9.63
+  },
+  {
+   "id": "N02",
+   "text": "Show a red bus driving through the parking lot.",
+   "present": false,
+   "baseline": {
+    "id": "N02",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 15.0,
+    "score": 0.1488
+   },
+   "improved": {
+    "id": "N02",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -7.67,
+    -5.54,
+    -5.91,
+    -7.28,
+    -7.73
+   ],
+   "seconds": 9.69
+  },
+  {
+   "id": "N03",
+   "text": "Find a person sitting in a wheelchair in the waiting room.",
+   "present": false,
+   "baseline": {
+    "id": "N03",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 45.0,
+    "score": 0.1325
+   },
+   "improved": {
+    "id": "N03",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -5.33,
+    -7.96,
+    -5.78,
+    -6.39,
+    -4.68
+   ],
+   "seconds": 9.56
+  },
+  {
+   "id": "N04",
+   "text": "Show someone shooting a basketball at the hoop.",
+   "present": false,
+   "baseline": {
+    "id": "N04",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 50.0,
+    "score": 0.0998
+   },
+   "improved": {
+    "id": "N04",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -5.09,
+    -4.08,
+    -4.88,
+    -4.85,
+    -4.98
+   ],
+   "seconds": 9.56
+  },
+  {
+   "id": "N05",
+   "text": "Find a person in a green shirt sitting behind the snack table.",
+   "present": false,
+   "baseline": {
+    "id": "N05",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 3.0,
+    "score": 0.1021
+   },
+   "improved": {
+    "id": "N05",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -8.51,
+    -9.26,
+    -9.95,
+    -9.08,
+    -8.63
+   ],
+   "seconds": 9.6
+  },
+  {
+   "id": "N06",
+   "text": "Show a motorcycle parked next to the red SUV.",
+   "present": false,
+   "baseline": {
+    "id": "N06",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 35.0,
+    "score": 0.1237
+   },
+   "improved": {
+    "id": "N06",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -8.9,
+    -7.92,
+    -8.43,
+    -8.53,
+    -7.27
+   ],
+   "seconds": 9.67
+  },
+  {
+   "id": "N07",
+   "text": "Find a child holding a balloon.",
+   "present": false,
+   "baseline": {
+    "id": "N07",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 14.0,
+    "score": 0.0577
+   },
+   "improved": {
+    "id": "N07",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -7.54,
+    -6.95,
+    -7.29,
+    -6.46,
+    -5.99
+   ],
+   "seconds": 9.5
+  },
+  {
+   "id": "N08",
+   "text": "Show a person pushing a shopping cart through the hallway.",
+   "present": false,
+   "baseline": {
+    "id": "N08",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 16.0,
+    "score": 0.1577
+   },
+   "improved": {
+    "id": "N08",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -4.03,
+    -3.75,
+    -4.59,
+    -1.71,
+    -5.99
+   ],
+   "seconds": 9.69
+  },
+  {
+   "id": "N09",
+   "text": "Find a person lying down on a black bench.",
+   "present": false,
+   "baseline": {
+    "id": "N09",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 56.0,
+    "score": 0.1265
+   },
+   "improved": {
+    "id": "N09",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -6.22,
+    -7.83,
+    -6.14,
+    -3.37,
+    -6.14
+   ],
+   "seconds": 9.82
+  },
+  {
+   "id": "N10",
+   "text": "Show a birthday cake on the table in the hallway.",
+   "present": false,
+   "baseline": {
+    "id": "N10",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 56.0,
+    "score": 0.1108
+   },
+   "improved": {
+    "id": "N10",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -7.33,
+    -6.27,
+    -7.61,
+    -6.32,
+    -7.27
+   ],
+   "seconds": 9.57
+  },
+  {
+   "id": "N11",
+   "text": "Find a blue bench near the glass doors.",
+   "present": false,
+   "baseline": {
+    "id": "N11",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 18.0,
+    "score": 0.0799
+   },
+   "improved": {
+    "id": "N11",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -5.63,
+    -5.45,
+    -5.05,
+    -5.08,
+    -6.04
+   ],
+   "seconds": 9.58
+  },
+  {
+   "id": "N12",
+   "text": "Show a police car in the parking lot.",
+   "present": false,
+   "baseline": {
+    "id": "N12",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 47.0,
+    "score": 0.1266
+   },
+   "improved": {
+    "id": "N12",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -5.97,
+    -7.09,
+    -6.27,
+    -7.23,
+    -7.27
+   ],
+   "seconds": 9.42
+  },
+  {
+   "id": "N13",
+   "text": "Find a person in a white dress walking on the gym floor.",
+   "present": false,
+   "baseline": {
+    "id": "N13",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 51.0,
+    "score": 0.1544
+   },
+   "improved": {
+    "id": "N13",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -9.39,
+    -8.0,
+    -8.04,
+    -5.4,
+    -6.95
+   ],
+   "seconds": 9.62
+  },
+  {
+   "id": "N14",
+   "text": "Show someone holding an open umbrella near the parked cars.",
+   "present": false,
+   "baseline": {
+    "id": "N14",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 52.0,
+    "score": 0.1219
+   },
+   "improved": {
+    "id": "N14",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -7.23,
+    -7.98,
+    -7.64,
+    -7.52,
+    -7.45
+   ],
+   "seconds": 9.76
+  },
+  {
+   "id": "N15",
+   "text": "Find a Christmas tree in the school hallway.",
+   "present": false,
+   "baseline": {
+    "id": "N15",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 2.0,
+    "score": 0.1096
+   },
+   "improved": {
+    "id": "N15",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -7.99,
+    -7.86,
+    -8.42,
+    -8.07,
+    -8.37
+   ],
+   "seconds": 9.59
+  }
+ ]
+}

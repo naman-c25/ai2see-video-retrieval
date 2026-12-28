@@ -8,9 +8,9 @@ import pytest
 from vsearch.contact_sheet import make_contact_sheet
 from vsearch.encoder import clean_query, main_event
 from vsearch.index import Index, build_index
-from vsearch.search import level_scores, load_queries, score_frames, search
+from vsearch.search import level_scores, load_queries, score_frames, search_one
 from vsearch.video import list_videos, read_frame, sample_frames
-from vsearch.views import crop_resized, has_changed, thumbnail, tile_boxes, view_levels
+from vsearch.views import context_box, crop_resized, has_changed, thumbnail, tile_boxes, view_levels
 
 COLOURS = {"red": (0, 0, 255), "green": (0, 255, 0), "blue": (255, 0, 0)}  # BGR
 
@@ -93,15 +93,54 @@ def test_index_round_trip_and_search_across_videos(videos, tmp_path):
     index.save(tmp_path / "index")
     loaded = Index.load(tmp_path / "index")
     queries = [{"id": "g", "text": "Find green"}, {"id": "b", "text": "Show blue"}, {"id": 3, "text": "red"}]
-    answers = search(loaded, encoder, queries, 0.5)
+    answers = [search_one(loaded, encoder, None, q, 0.5, 0, 0) for q in queries]
     assert [a["id"] for a in answers] == ["g", "b", 3]
     assert (answers[0]["video_id"], answers[1]["video_id"]) == ("A", "B")
     assert 0.9 < answers[0]["time_s"] < 2 and 1.9 < answers[1]["time_s"] < 3
     assert set(answers[0]) == {"id", "status", "video_id", "time_s", "score"}
     json.dumps(answers)
-    assert answers == search(index, encoder, queries, 0.5)
+    assert answers == [search_one(index, encoder, None, q, 0.5, 0, 0) for q in queries]
+    answers.append({"id": "none", "status": "NOT_FOUND"})
+    queries.append({"id": "none", "text": "a zebra"})
     make_contact_sheet(videos, queries, answers, tmp_path / "sheet.jpg")
     assert (tmp_path / "sheet.jpg").stat().st_size > 1000
+
+
+class FakeVerifier:
+    """Says yes to crops of one colour and counts how often it is asked."""
+
+    def __init__(self, colour, log_odds=5.0):
+        self.rgb, self.log_odds, self.calls = COLOURS[colour][::-1], log_odds, 0
+
+    def check(self, query, crop):
+        self.calls += 1
+        close = np.abs(crop.reshape(-1, 3).mean(0)[::-1] - self.rgb).max() < 40
+        return self.log_odds if close else -5.0
+
+
+def test_rejects_when_no_candidate_is_accepted(videos, tmp_path):
+    build_index(videos, ColourEncoder(), fps=1, tile_rows=[2]).save(tmp_path / "index")
+    index = Index.load(tmp_path / "index")
+    query = {"id": "r", "text": "red"}
+    nothing = FakeVerifier("green", log_odds=-1.0)
+    assert search_one(index, ColourEncoder(), nothing, query, 0.5, 3, 0) == {"id": "r", "status": "NOT_FOUND"}
+    assert nothing.calls == 3
+
+
+def test_verifier_can_prefer_a_lower_ranked_candidate(videos):
+    index = build_index(videos, ColourEncoder(), fps=1, tile_rows=[2])
+    query = {"id": "r", "text": "red"}
+    picky = FakeVerifier("blue")  # retrieval ranks blue frames below red ones
+    answer = search_one(index, ColourEncoder(), picky, query, 0.5, 5, 0)
+    assert (answer["status"], answer["video_id"]) == ("FOUND", "B") and answer["time_s"] > 1.9
+    assert answer["score"] == pytest.approx(0.9933, abs=1e-3)
+
+
+@pytest.mark.parametrize("box", [(0, 0, 432, 432), (1488, 648, 1920, 1080), (700, 300, 1132, 732)])
+def test_context_box_grows_and_stays_inside(box):
+    x0, y0, x1, y1 = context_box(box, 1920, 1080)
+    assert x1 - x0 == y1 - y0 == 648 and 0 <= x0 and 0 <= y0 and x1 <= 1920 and y1 <= 1080
+    assert x0 <= box[0] and y0 <= box[1] and x1 >= box[2] and y1 >= box[3]
 
 
 def test_scores_blend_whole_frame_and_best_view():

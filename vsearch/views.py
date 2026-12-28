@@ -42,6 +42,15 @@ def view_levels(width: int, height: int, tile_rows: list[int]) -> list[list[Box]
     return [[(0, 0, width, height)]] + [tile_boxes(width, height, rows) for rows in tile_rows]
 
 
+def context_box(box: Box, width: int, height: int, grow: float = 1.5) -> Box:
+    """A square `grow` times the size of `box` around it, moved to stay inside the frame."""
+    x0, y0, x1, y1 = box
+    side = min(round((x1 - x0) * grow), width, height)
+    x = min(max((x0 + x1 - side) // 2, 0), width - side)
+    y = min(max((y0 + y1 - side) // 2, 0), height - side)
+    return x, y, x + side, y + side
+
+
 def thumbnail(crop: np.ndarray) -> np.ndarray:
     """Coarse grey version of a crop, used to notice change but not sensor noise."""
     grey = cv2.cvtColor(crop, cv2.COLOR_RGB2GRAY)

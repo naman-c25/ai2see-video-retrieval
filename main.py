@@ -18,6 +18,10 @@ DEFAULT_FPS = 1.0
 DEFAULT_TILE_ROWS = [3]
 DEFAULT_REUSE_THRESHOLD = 12.0
 DEFAULT_TILE_WEIGHT = 0.5
+DEFAULT_VERIFIER = "Qwen/Qwen3.5-0.8B"
+DEFAULT_VERIFIER_REVISION = "2fc06364715b967f1860aea9cf38778875588b17"
+DEFAULT_CANDIDATES = 5
+DEFAULT_THRESHOLD = 0.0
 
 
 def write_json(path: str, data) -> None:
@@ -41,27 +45,36 @@ def run_index(args) -> None:
 def run_search(args) -> None:
     from vsearch.encoder import Encoder
     from vsearch.index import Index
-    from vsearch.search import load_queries, search
+    from vsearch.search import load_queries, search_one
+    from vsearch.verifier import Verifier
 
     t0 = time.perf_counter()
     queries = load_queries(args.queries)
     index = Index.load(args.index)
     encoder = Encoder(index.meta["model_id"], index.meta["revision"], args.device)
     encoder.encode_texts(["warm up"])
+    verifier = None
+    if args.candidates > 0:
+        revision = DEFAULT_VERIFIER_REVISION if args.verifier == DEFAULT_VERIFIER else None
+        verifier = Verifier(args.verifier, revision, args.device)
+        verifier.check("warm up", index.frame(0)[:448, :448])
     ready_s = time.perf_counter() - t0
 
     answers, latencies = [], []
     for query in queries:
         t0 = time.perf_counter()
-        answers += search(index, encoder, [query], args.tile_weight)
+        answers.append(
+            search_one(index, encoder, verifier, query, args.tile_weight, args.candidates, args.threshold)
+        )
         latencies.append((time.perf_counter() - t0) * 1000)
     write_json(args.out, answers)
 
     for a in answers:
-        print(f"{a['id']}: {a['video_id']} @ {a['time_s']:.3f} s  score {a['score']:.4f}")
+        found = a["status"] == "FOUND"
+        print(f"{a['id']}: " + (f"{a['video_id']} @ {a['time_s']:.3f} s  score {a['score']:.4f}" if found else "NOT_FOUND"))
     if latencies:
         latencies.sort()
-        print(f"start-up {ready_s:.2f} s, warm query median {latencies[len(latencies) // 2]:.1f} ms, max {latencies[-1]:.1f} ms")
+        print(f"start-up {ready_s:.2f} s, warm query median {latencies[len(latencies) // 2]:.0f} ms, max {latencies[-1]:.0f} ms")
 
 
 def run_sheet(args) -> None:
@@ -93,6 +106,9 @@ def main() -> int:
     p.add_argument("--queries", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--tile-weight", type=float, default=DEFAULT_TILE_WEIGHT, help="0 = whole frame only, 1 = best view only")
+    p.add_argument("--candidates", type=int, default=DEFAULT_CANDIDATES, help="frames shown to the verifier; 0 turns rejection off (default %(default)s)")
+    p.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD, help="log-odds of yes a match must exceed (default %(default)s)")
+    p.add_argument("--verifier", default=DEFAULT_VERIFIER, help="Hugging Face vision-language model (default %(default)s)")
     p.add_argument("--device", default="auto")
     p.set_defaults(run=run_search)
 

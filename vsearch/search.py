@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
 from .encoder import clean_query, main_event
 from .index import Index
+from .views import Box, context_box, view_levels
 
 
 def load_queries(path: str | Path) -> list[dict]:
@@ -34,20 +36,71 @@ def score_frames(index: Index, query: np.ndarray, tile_weight: float) -> np.ndar
     return (1 - tile_weight) * levels[:, 0] + tile_weight * levels.max(axis=1)
 
 
-def search(index: Index, encoder, queries: list[dict], tile_weight: float) -> list[dict]:
-    """The single best frame for each query, in input order."""
-    answers = []
-    for q in queries:
-        vector = encoder.encode_texts([main_event(clean_query(q["text"]))])[0]
+@dataclass
+class Candidate:
+    frame: int
+    score: float
+    box: Box  # of the best tile, in pixels of the original frame
+
+
+def find_candidates(index: Index, query: np.ndarray, tile_weight: float, count: int, min_gap_s: float = 2.0) -> list[Candidate]:
+    """The best `count` frames, at least `min_gap_s` apart so they are not near-copies."""
+    scores = score_frames(index, query, tile_weight)
+    similarity = (index.embeddings @ query)[index.view_rows]
+    sizes = np.array([sum(index.layout[v]) for v in index.video_ids])
+    starts = np.concatenate([[0], np.cumsum(sizes)[:-1]])
+    chosen: list[int] = []
+    for i in np.argsort(-scores, kind="stable"):
+        if all(index.video_ids[i] != index.video_ids[j] or abs(index.times[i] - index.times[j]) >= min_gap_s for j in chosen):
+            chosen.append(int(i))
+        if len(chosen) == count:
+            break
+    result = []
+    for i in chosen:
+        width, height = index.meta["frame_sizes"][index.video_ids[i]]
+        boxes = [b for level in view_levels(width, height, index.meta["tile_rows"]) for b in level]
+        tiles = similarity[starts[i] + 1 : starts[i] + sizes[i]]
+        best = 1 + int(np.argmax(tiles)) if len(tiles) else 0
+        result.append(Candidate(i, float(scores[i]), boxes[best]))
+    return result
+
+
+def context_crop(index: Index, candidate: Candidate) -> np.ndarray:
+    """The best tile with some surroundings, cut from the stored frame."""
+    stored = index.frame(candidate.frame)
+    width, height = index.meta["frame_sizes"][index.video_ids[candidate.frame]]
+    scale = stored.shape[0] / height
+    x0, y0, x1, y1 = (round(v * scale) for v in context_box(candidate.box, width, height))
+    return stored[y0:y1, x0:x1]
+
+
+def search_one(
+    index: Index, encoder, verifier, query: dict, tile_weight: float, candidates: int, threshold: float
+) -> dict:
+    """Answer one query.
+
+    The verifier checks every candidate. The most convincing one is returned if its
+    log-odds exceed `threshold`, otherwise NOT_FOUND. Without a verifier the
+    best-scoring frame is always returned.
+    """
+    text = main_event(clean_query(query["text"]))
+    vector = encoder.encode_texts([text])[0]
+    if verifier is None:
         scores = score_frames(index, vector, tile_weight)
-        best = int(np.argmax(scores))
-        answers.append(
-            {
-                "id": q["id"],
-                "status": "FOUND",
-                "video_id": index.video_ids[best],
-                "time_s": round(float(index.times[best]), 3),
-                "score": round(float(scores[best]), 4),
-            }
-        )
-    return answers
+        best, score = int(np.argmax(scores)), float(np.max(scores))
+    else:
+        best, log_odds = -1, -np.inf
+        for c in find_candidates(index, vector, tile_weight, candidates):
+            value = verifier.check(text, context_crop(index, c))
+            if value > log_odds:
+                best, log_odds = c.frame, value
+        if log_odds <= threshold:
+            return {"id": query["id"], "status": "NOT_FOUND"}
+        score = 1 / (1 + float(np.exp(-log_odds)))
+    return {
+        "id": query["id"],
+        "status": "FOUND",
+        "video_id": index.video_ids[best],
+        "time_s": round(float(index.times[best]), 3),
+        "score": round(score, 4),
+    }

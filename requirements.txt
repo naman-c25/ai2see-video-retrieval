@@ -2,8 +2,10 @@
 numpy>=1.26
 opencv-python-headless>=4.9
 torch>=2.4
-transformers>=5.0
+transformers>=5.17
 huggingface_hub>=1.0
+pillow>=10
+torchvision>=0.19
 sentencepiece>=0.2
 protobuf>=4
 pytest>=8
