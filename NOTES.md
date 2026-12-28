@@ -85,6 +85,8 @@ Encoding the same 3,401 views took 142 s with SigLIP2 B/32 and 458 s with B/16. 
 
 Indexing is 1.7 times slower and queries about four times slower. Queries are slower because SigLIP2 has a larger text encoder and always reads 64 tokens. Reuse roughly halves the encoding.
 
+Timings vary with machine load: a repeat of the improved run took 115 s to index and 60 ms per query.
+
 Device: CPU, AMD Ryzen 7 5800HS, 16 GB RAM, float32. Model: `google/siglip2-base-patch32-256`, revision `94dffa8cb1179de3e03f091dbc3917e5d5a9ae84`.
 
 ## Regressions and doubts
