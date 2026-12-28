@@ -1,5 +1,14 @@
 # Changelog
 
+## Checkpoint 3
+
+- `search` verifies the best 3 candidates with Qwen3.5-0.8B and returns `NOT_FOUND` when none passes. New options: `--candidates`, `--threshold`, `--verifier`.
+- `score` is now the verifier's probability of "Yes". `--candidates 0` restores the old behaviour and score.
+- The index stores a 720-pixel JPEG of every sampled frame.
+- The contact sheet shows `NOT_FOUND` answers.
+- New dependencies: pillow, torchvision.
+- Index format 3. Older indexes must be rebuilt.
+
 ## Checkpoint 2
 
 - Model: SigLIP2 B/32 at 256 px replaces LAION CLIP B/32.

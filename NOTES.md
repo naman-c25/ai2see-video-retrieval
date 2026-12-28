@@ -1,107 +1,86 @@
-# Notes, checkpoint 2: small objects and interactions
+# Notes, checkpoint 3: when to return nothing
 
-Checkpoint 1 notes are in [results/checkpoint1/NOTES.md](results/checkpoint1/NOTES.md).
+Earlier notes: [checkpoint 1](results/checkpoint1/NOTES.md), [checkpoint 2](results/checkpoint2/NOTES.md).
 
-**Result.** 11 of 13 queries are correct, against 9 for the frozen baseline on the same four videos. Q01 is a solid fix. Q11 is a near-tie that could go either way. Q10 and Q13 still fail.
+**Result on the 20 supplied queries.** 14 are correct, against 13 for the frozen checkpoint 2 system. All 4 false matches are now rejected, but 3 correct matches are lost (Q07, Q11, Q12). On 28 fresh queries that played no part in choosing the rule, 24 are correct, against 10.
 
-"Correct" means the returned frame lies inside the interval I labelled by eye (`eval/labels.json`).
+"Correct" means the frame lies inside the interval I labelled by eye, or `NOT_FOUND` when nothing in the clips matches.
 
-## Order of work
+## The rule
 
-1. Ran the checkpoint 1 code unchanged on all four videos and 13 queries.
-2. Labelled the new events and wrote [the prediction](results/checkpoint2/prediction.md). Both are in commit `a003b43`, before any pipeline change.
-3. Changed the pipeline, measured it, and checked the prediction.
+1. Retrieval is unchanged. It proposes the 3 best frames, at least 2 seconds apart.
+2. For each, the best-matching tile is cut out with some surroundings (1.5 times its size). A small vision-language model, Qwen3.5-0.8B, is asked: *Does this image show the following: "..."? Every detail must match. Answer Yes or No.*
+3. The evidence is the log-odds of "Yes" against "No". The candidate with the highest value is returned if it is above **-1.5**. Otherwise the answer is `NOT_FOUND`.
 
-## Before and after
+**Why not a threshold on the retrieval score?** I tried that first. On 30 calibration queries, a present query outscored an absent one only 38% of the time, which is worse than guessing. Six variants of the score did no better than 62% ([table](results/checkpoint3/score_rejection.md)). The score says which frame fits best, not whether any frame fits.
 
-[comparison.jpg](results/checkpoint2/comparison.jpg) shows the top three frames per query, before and after. "Evidence rank" is the position, out of 240 frames, of the best-ranked frame that shows the requested evidence.
+## How it was selected
 
-| Query | Before | Evidence rank | After | Evidence rank |
+| Step | Queries used | Outcome |
+|---|---|---|
+| Rule 1: 5 candidates, cut-off 0 | Calibration: D01-D15 present, N01-N15 absent | 10 of 15 present correct (baseline 9), 15 of 15 absent rejected |
+| Rule 1 measured once | Supplied Q01-Q20, held-out H01-H10 and X01-X10 | All 14 absent rejected, but 5 correct matches lost |
+| Rule 2: 3 candidates, cut-off -1.5 | All 70 queries above, now used as development data | 28 of 41 present correct (baseline 30), 29 of 29 absent rejected |
+| Rule 2 measured once | **Fresh** F01-F14 present, Y01-Y14 absent | The table below |
+
+The fresh queries were written and committed (`f9cbada`) before the rule was changed, and scored after it was frozen (`0082ddd`). The supplied 20 helped choose rule 2, so **their result is not an independent test. The fresh set is.** All labels are in `eval/labels.json` and `eval/rejection_labels.json`.
+
+After rule 1 I thought matches were lost because a crop hides the scene, for example the parking lot around the hydrant. That was mostly wrong. Asking about the whole frame, or combining both, found at most one more match, accepted absent queries (N09, N11), and doubled the cost. Lowering the cut-off was simpler and better ([table](results/checkpoint3/rule_choice.md)). At 3 candidates, no development query with nothing to find scored above -3.7. The cut-off of -1.5 leaves a margin above that.
+
+## Baseline and improved
+
+| | Supplied, baseline | Supplied, improved | Fresh, baseline | Fresh, improved |
 |---|---|---|---|---|
-| Q01 waiting area | V3 @ 12 s, **wrong** | 66 | V1 @ 42 s | 1 |
-| Q02 bus | V2 @ 17 s | 1 | V2 @ 17 s | 1 |
-| Q03 bicycle | V2 @ 35 s | 1 | V2 @ 38 s | 1 |
-| Q04 pink bench | V1 @ 26 s | 1 | V1 @ 12 s | 1 |
-| Q05 pedestrian | V2 @ 51 s | 1 | V2 @ 58 s | 1 |
-| Q06 backpack | V1 @ 5 s | 1 | V1 @ 56 s | 1 |
-| Q07 hydrant | V2 @ 55 s | 1 | V2 @ 42 s | 1 |
-| Q08 dispensers | V3 @ 3 s | 1 | V3 @ 16 s | 1 |
-| Q09 snacks | V4 @ 58 s | 1 | V4 @ 56 s | 1 |
-| Q10 red top, left of chairs | V3 @ 53 s, **wrong** | 13 | V3 @ 48 s, **wrong** | 21 |
-| Q11 bending over a bag | V1 @ 26 s, **wrong** | 67 | V4 @ 31 s | 1 (tie) |
-| Q12 reaching for drinks | V3 @ 47 s | 1 | V3 @ 50 s | 1 |
-| Q13 getting up | V4 @ 3 s, **wrong** | 22 | V4 @ 12 s, **wrong** | 14 |
+| Present, correct | 13 of 16 | 10 of 16 | 10 of 14 | 10 of 14 |
+| Absent, rejected | 0 of 4 | 4 of 4 | 0 of 14 | 14 of 14 |
+| **Total correct** | **13 of 20** | **14 of 20** | **10 of 28** | **24 of 28** |
+| Correct matches lost | | Q07, Q11, Q12 | | F11 |
+| Matches gained | | none | | F12 |
 
-Q06 to Q09 ask for objects that stay in view almost the whole clip, so for them "correct" mostly means the right video.
+| Query | Expected | Baseline | Improved | Change |
+|---|---|---|---|---|
+| Q01 waiting area | V1 | V1 @ 42 s, correct | V1 @ 42 s, correct | |
+| Q02 bus | V2 | V2 @ 17 s, correct | V2 @ 19 s, correct | |
+| Q03 bicycle | V2 | V2 @ 38 s, correct | V2 @ 35 s, correct | |
+| Q04 pink bench | V1 | V1 @ 12 s, correct | V1 @ 28 s, correct | |
+| Q05 pedestrian | V2 | V2 @ 58 s, correct | V2 @ 56 s, correct | |
+| Q06 camouflage backpack | V1 | V1 @ 56 s, correct | V1 @ 43 s, correct | |
+| Q07 fire hydrant | V2 | V2 @ 42 s, correct | NOT_FOUND, wrong | **match lost** |
+| Q08 drink dispensers | V3 | V3 @ 16 s, correct | V3 @ 16 s, correct | |
+| Q09 orange snacks | V4 | V4 @ 56 s, correct | V4 @ 15 s, correct | |
+| Q10 red top, left of chairs | V3, 0-12 s | V3 @ 48 s, wrong | V3 @ 46 s, wrong | |
+| Q11 bending over a bag | V4, 26-36 s | V4 @ 31 s, correct | NOT_FOUND, wrong | **match lost** |
+| Q12 reaching for drinks | V3, 43-54 s | V3 @ 50 s, correct | NOT_FOUND, wrong | **match lost** |
+| Q13 getting up | V4, 9-10 s | V4 @ 12 s, wrong | V4 @ 8 s, wrong | |
+| Q14 cyclist in the gym | nothing | V3 @ 50 s, wrong | NOT_FOUND, correct | false match rejected |
+| Q15 sign on a pole | V1 | V1 @ 42 s, correct | V1 @ 9 s, correct | |
+| Q16 yellow school bus | nothing | V2 @ 17 s, wrong | NOT_FOUND, correct | false match rejected |
+| Q17 handbag | V1 | V1 @ 56 s, correct | V1 @ 58 s, correct | |
+| Q18 motorcycle helmet | nothing | V4 @ 59 s, wrong | NOT_FOUND, correct | false match rejected |
+| Q19 exchange over the table | V4, 51 s | V4 @ 38 s, wrong | NOT_FOUND, wrong | still missed |
+| Q20 bicycle by the bench | nothing | V1 @ 26 s, wrong | NOT_FOUND, correct | false match rejected |
 
-## What changed
-
-1. **Smaller tiles.** 18 tiles of about 430 px instead of 8 of about 615 px, plus the whole frame as before.
-2. **A better model.** SigLIP2 B/32 (256 px) instead of LAION CLIP B/32.
-3. **Reuse.** The cameras do not move. A view is encoded again only if some part of it changed by more than 12 grey levels.
-
-## Did the prediction hold?
-
-The prediction was about tiles alone, so this keeps each model fixed and changes only the tiles (Q11, 1 fps, `python eval/probe_q11.py`):
-
-| Model | Tiles | Best evidence frame | Best other frame | Margin | Answer |
-|---|---|---|---|---|---|
-| LAION B/32 | large | 0.236 | 0.260 | -0.024 | V1 @ 28 s |
-| LAION B/32 | small | 0.252 | 0.264 | -0.012 | V4 @ 58 s |
-| SigLIP2 B/32 | large | 0.095 | 0.105 | -0.010 | V4 @ 14 s |
-| SigLIP2 B/32 | small | 0.121 | 0.120 | +0.000 | V4 @ 31 s |
-
-| Prediction | Outcome |
-|---|---|
-| Small tiles lift the Q11 evidence more than other frames, and Q11 moves to V4 | Partly. The evidence gained more in both models, and LAION moved to V4, but to the wrong moment |
-| Q13 does not become reliable | Held |
-| Tiles do not fix Q01 | Held. LAION still answers with the gym. The new model fixed it |
-| Encoding cost rises about three times unless unchanged tiles are skipped | Not tested as written: the large tiles were dropped, so there are 19 views, not 27 |
-
-So my explanation was only half right. Size mattered, but the model mattered more.
-
-## Choosing the model
-
-One frame per second, scoring with the whole frame plus small tiles. "Mine" is 15 extra queries I wrote; they are harder and more specific.
-
-| Model | Given (13) | Mine (15) | mAP |
-|---|---|---|---|
-| LAION CLIP B/32 | 9 | 8 | 0.569 |
-| **SigLIP2 B/32, 256 px** | 11 | 9 | 0.669 |
-| SigLIP2 B/16, 224 px | 11 | 10 | 0.701 |
-
-Encoding the same 3,401 views took 142 s with SigLIP2 B/32 and 458 s with B/16. B/16 ranks better, but I did not think one more query out of 28 was worth three times the indexing. Adding the large tiles back raised mAP by 0.013 with no extra correct answer, for about 50% more encoding. Sampling LAION at 2 fps gave no more correct answers. Everything I tried is in [experiments.md](results/checkpoint2/experiments.md).
+Per-query log-odds: [supplied](results/checkpoint3/supplied.json), [fresh](results/checkpoint3/final.json), [rule 1](results/checkpoint3/rule1). Frames: [contact_sheet.jpg](contact_sheet.jpg).
 
 ## Cost
 
-| | Baseline | Improved | Improved, no reuse |
-|---|---|---|---|
-| Frames | 240 | 240 | 240 |
-| Views encoded | 2,400 | 2,205 | 4,560 |
-| Indexing time | 82 s | 138 s | 258 s |
-| Index size | 2.5 MB | 3.4 MB | 7.0 MB |
-| Warm query, median | 19 ms | 82 ms | 83 ms |
-| Model weights in memory | 605 MB | 1,507 MB | 1,507 MB |
+On an 8-core laptop CPU:
 
-Indexing is 1.7 times slower and queries about four times slower. Queries are slower because SigLIP2 has a larger text encoder and always reads 64 tokens. Reuse roughly halves the encoding.
+| | Baseline | Improved |
+|---|---|---|
+| Median time per query | about 0.07 s | 7.2 s |
+| Start-up of `search` | 4.8 s | 10.5 s |
+| Index size | 3.4 MB | 47 MB |
 
-Timings vary with machine load: a repeat of the improved run took 115 s to index and 60 ms per query.
+`search` peaked at 5.9 GB of memory. The index now keeps a 720-pixel JPEG of each sampled frame, because `search` is not given the videos. Checking 5 candidates instead of 3 took 9.6 s for one more correct answer out of 41. `--candidates 0` turns rejection off and gives the baseline behaviour.
 
-Device: CPU, AMD Ryzen 7 5800HS, 16 GB RAM, float32. Model: `google/siglip2-base-patch32-256`, revision `94dffa8cb1179de3e03f091dbc3917e5d5a9ae84`.
+## Limits
 
-## Regressions and doubts
-
-- **Q11 is not robust.** It wins by about 0.0004. With reuse off, the answer is V4 @ 55 s, which is wrong, and the score is 10 of 13. I tried other score weights and smoothing over neighbouring frames. None made Q11 correct both with and without reuse, so I left the scoring alone.
-- **Reuse is an approximation.** With it off, Q07, Q08, Q11 and Q13 return a different frame. Q07 and Q08 stay correct and Q13 stays wrong; only Q11 changes from right to wrong.
-- **Q03 is a weaker answer than before.** The cyclist is visible, but at the right edge of the frame, past the red car. The baseline frame showed them between the cars.
-- **Q10's evidence dropped** from rank 13 to 21. The person in red is found, but behind the chairs instead of to the left of them. The model does not use the spatial relation.
-- **Q13** returns the woman already standing, about 1.5 s after she gets up. One frame cannot separate getting up from standing. That needs several frames.
-- I chose settings on the queries I report, so expect lower accuracy on new footage.
+- **Detailed and small-object queries are the ones wrongly rejected.** Q07 is a tiny hydrant. Q11 lists four details about one person. Q12 is a brief reach seen from across a gym. Q07 scores -6.4, well inside the range of absent queries. Q11 and Q12 score about -3.4, close to the highest absent ones (-3.7 in development, -3.9 in the fresh set), so a cut-off low enough to accept them would leave almost no margin.
+- **The verifier can agree with a wrong frame.** Q10 passes with 0.99 although the person is not left of the chairs. It does not check positions reliably, and one frame cannot show "getting up" (Q13).
+- **Order is not verified.** "After the bus and bicycle are gone" is still dropped from Q05, which passes by only 0.4.
+- **All evidence comes from four clips.** The fresh queries are new, the footage is not. I wrote the absent queries, and real ones may be harder to reject. 14 of 14 rejected does not mean the error rate is zero.
 
 ## Tests
 
-`python -m pytest` runs 34 fast tests. The ones for failures found here:
-
-- `test_a_few_missing_pixel_rows_do_not_add_tiles`: V4 is 1072 pixels high and got 12 tiles where a 1080-pixel frame gets 8.
-- `test_reuse_notices_a_small_object_but_not_noise`: a small moving object must trigger encoding, and sensor noise must not.
-- `test_unchanged_views_are_encoded_once`: reuse saves work and keeps scores the same.
+`python -m pytest` runs 39 fast tests. New ones cover the `NOT_FOUND` format, choosing a lower-ranked candidate that the verifier prefers, the crop staying inside the frame, and drawing `NOT_FOUND` on the contact sheet.

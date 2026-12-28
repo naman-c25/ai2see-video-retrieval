@@ -21,3 +21,13 @@ I used Claude Code as the coding agent.
 **Decision.** Report Q11 as a near-tie, not a fix. Score weights and smoothing over time were tried, and none made it stable in both runs, so the scoring was left alone instead of being tuned until Q11 passed.
 
 **Also caught.** V4 is 1072 pixels high, not 1080, and a rounding rule gave it 12 tiles instead of 8. This is fixed and has a test.
+
+## Checkpoint 3
+
+**Instruction.** Save the frozen system's answers first, then add a way to reject requests with no match, tuned only on a labelled calibration set and measured on separate queries.
+
+**Check.** The first rule looked perfect on calibration: every absent query rejected and no match lost. On queries it had not seen, it lost 5 correct matches. The agent blamed the crop for hiding the scene, then tested that on 70 queries. Showing the whole frame accepted absent queries and doubled the cost, so the explanation was mostly wrong.
+
+**Decision.** Lower the cut-off and check fewer candidates instead. Because the first test queries had now been used, 28 new ones were written and committed before being scored. They are the independent result.
+
+**Also caught.** Shrinking a larger verifier model to 8-bit numbers made it faster but pushed its answers towards the middle, and some flipped from no to yes. A comparison with the original model showed this. The smaller model now used runs unmodified.

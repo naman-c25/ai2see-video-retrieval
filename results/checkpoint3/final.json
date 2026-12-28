@@ -1,0 +1,732 @@
+{
+ "summary": {
+  "present": 14,
+  "absent": 14,
+  "baseline_present_correct": 10,
+  "improved_present_correct": 10,
+  "false_matches_rejected": 14,
+  "correct_matches_lost": [
+   "F11"
+  ],
+  "matches_gained": [
+   "F12"
+  ],
+  "present_but_not_found": [
+   "F03",
+   "F04",
+   "F11"
+  ],
+  "present_wrong_moment": [
+   "F08"
+  ],
+  "false_matches_left": [],
+  "median_seconds": 7.14
+ },
+ "queries": [
+  {
+   "id": "F01",
+   "text": "Find a green flag hanging on a white wall.",
+   "present": true,
+   "baseline": {
+    "id": "F01",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 49.0,
+    "score": 0.051
+   },
+   "improved": {
+    "id": "F01",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 51.0,
+    "score": 0.8389
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    1.07,
+    1.65,
+    0.98
+   ],
+   "seconds": 7.09
+  },
+  {
+   "id": "F02",
+   "text": "Show a magazine left on an empty black bench.",
+   "present": true,
+   "baseline": {
+    "id": "F02",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 1.0,
+    "score": 0.1233
+   },
+   "improved": {
+    "id": "F02",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 1.0,
+    "score": 0.9964
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    5.62,
+    5.6,
+    2.34
+   ],
+   "seconds": 8.15
+  },
+  {
+   "id": "F03",
+   "text": "Find a metal rack standing beside a window.",
+   "present": true,
+   "baseline": {
+    "id": "F03",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 59.0,
+    "score": 0.0611
+   },
+   "improved": {
+    "id": "F03",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": false,
+   "log_odds": [
+    -3.31,
+    -2.91,
+    -2.67
+   ],
+   "seconds": 6.82
+  },
+  {
+   "id": "F04",
+   "text": "Show a red and blue bag on the floor next to a seated person.",
+   "present": true,
+   "baseline": {
+    "id": "F04",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 1.0,
+    "score": 0.0981
+   },
+   "improved": {
+    "id": "F04",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": false,
+   "log_odds": [
+    -4.9,
+    -4.75,
+    -3.63
+   ],
+   "seconds": 7.97
+  },
+  {
+   "id": "F05",
+   "text": "Find a maroon jeep parked next to a curb.",
+   "present": true,
+   "baseline": {
+    "id": "F05",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 47.0,
+    "score": 0.1303
+   },
+   "improved": {
+    "id": "F05",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 47.0,
+    "score": 0.7892
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    1.32,
+    0.12,
+    1.19
+   ],
+   "seconds": 7.14
+  },
+  {
+   "id": "F06",
+   "text": "Show a small building with a flat canopy beside a road.",
+   "present": true,
+   "baseline": {
+    "id": "F06",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 20.0,
+    "score": 0.0968
+   },
+   "improved": {
+    "id": "F06",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 20.0,
+    "score": 0.2026
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    -1.37,
+    -1.41,
+    -2.42
+   ],
+   "seconds": 7.14
+  },
+  {
+   "id": "F07",
+   "text": "Find a thin pole standing in the grass near parked cars.",
+   "present": true,
+   "baseline": {
+    "id": "F07",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 57.0,
+    "score": 0.148
+   },
+   "improved": {
+    "id": "F07",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 30.0,
+    "score": 0.9668
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    3.3,
+    0.56,
+    3.37
+   ],
+   "seconds": 7.17
+  },
+  {
+   "id": "F08",
+   "text": "Show two people dressed in black standing side by side on the basketball court, away from the table.",
+   "present": true,
+   "baseline": {
+    "id": "F08",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 27.0,
+    "score": 0.1667
+   },
+   "improved": {
+    "id": "F08",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 27.0,
+    "score": 0.5915
+   },
+   "baseline_correct": false,
+   "improved_correct": false,
+   "log_odds": [
+    0.37,
+    -5.63,
+    -2.98
+   ],
+   "seconds": 7.32
+  },
+  {
+   "id": "F09",
+   "text": "Find a man in black walking in front of the rows of chairs.",
+   "present": true,
+   "baseline": {
+    "id": "F09",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 51.0,
+    "score": 0.1421
+   },
+   "improved": {
+    "id": "F09",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 51.0,
+    "score": 0.9969
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    5.77,
+    -0.93,
+    5.74
+   ],
+   "seconds": 7.18
+  },
+  {
+   "id": "F10",
+   "text": "Show red bleacher seats beside a wooden floor.",
+   "present": true,
+   "baseline": {
+    "id": "F10",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 15.0,
+    "score": 0.1305
+   },
+   "improved": {
+    "id": "F10",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 12.0,
+    "score": 1.0
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    10.07,
+    9.6,
+    11.37
+   ],
+   "seconds": 7.08
+  },
+  {
+   "id": "F11",
+   "text": "Find an empty stage at the end of a gym.",
+   "present": true,
+   "baseline": {
+    "id": "F11",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 51.0,
+    "score": 0.161
+   },
+   "improved": {
+    "id": "F11",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": true,
+   "improved_correct": false,
+   "log_odds": [
+    -4.85,
+    -3.64,
+    -4.39
+   ],
+   "seconds": 7.07
+  },
+  {
+   "id": "F12",
+   "text": "Show a man in a grey sweatshirt standing with his hands behind his back.",
+   "present": true,
+   "baseline": {
+    "id": "F12",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 49.0,
+    "score": 0.0719
+   },
+   "improved": {
+    "id": "F12",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 47.0,
+    "score": 0.9987
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    5.03,
+    6.66,
+    -4.35
+   ],
+   "seconds": 7.15
+  },
+  {
+   "id": "F13",
+   "text": "Find a cardboard box under a folding table.",
+   "present": true,
+   "baseline": {
+    "id": "F13",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 56.0,
+    "score": 0.0976
+   },
+   "improved": {
+    "id": "F13",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 56.0,
+    "score": 0.9963
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    5.6,
+    3.57,
+    4.84
+   ],
+   "seconds": 7.04
+  },
+  {
+   "id": "F14",
+   "text": "Show a woman in a blue shirt standing behind a snack table.",
+   "present": true,
+   "baseline": {
+    "id": "F14",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 13.0,
+    "score": 0.0959
+   },
+   "improved": {
+    "id": "F14",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 38.0,
+    "score": 0.9998
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    4.77,
+    5.1,
+    8.33
+   ],
+   "seconds": 7.04
+  },
+  {
+   "id": "Y01",
+   "text": "Show a blue fire hydrant on the grass.",
+   "present": false,
+   "baseline": {
+    "id": "Y01",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 12.0,
+    "score": 0.0826
+   },
+   "improved": {
+    "id": "Y01",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -6.49,
+    -6.59,
+    -6.75
+   ],
+   "seconds": 7.05
+  },
+  {
+   "id": "Y02",
+   "text": "Find a yellow taxi in the parking lot.",
+   "present": false,
+   "baseline": {
+    "id": "Y02",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 53.0,
+    "score": 0.0989
+   },
+   "improved": {
+    "id": "Y02",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -6.99,
+    -7.9,
+    -7.02
+   ],
+   "seconds": 6.98
+  },
+  {
+   "id": "Y03",
+   "text": "Show a person in a green hat sitting on the pink bench.",
+   "present": false,
+   "baseline": {
+    "id": "Y03",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 12.0,
+    "score": 0.088
+   },
+   "improved": {
+    "id": "Y03",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -6.68,
+    -5.91,
+    -4.88
+   ],
+   "seconds": 7.12
+  },
+  {
+   "id": "Y04",
+   "text": "Find a person pushing a baby stroller in the waiting room.",
+   "present": false,
+   "baseline": {
+    "id": "Y04",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 9.0,
+    "score": 0.1289
+   },
+   "improved": {
+    "id": "Y04",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -7.93,
+    -8.09,
+    -6.75
+   ],
+   "seconds": 7.09
+  },
+  {
+   "id": "Y05",
+   "text": "Show a person sleeping on the gym bleachers.",
+   "present": false,
+   "baseline": {
+    "id": "Y05",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 44.0,
+    "score": 0.1618
+   },
+   "improved": {
+    "id": "Y05",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -7.24,
+    -8.26,
+    -7.13
+   ],
+   "seconds": 7.77
+  },
+  {
+   "id": "Y06",
+   "text": "Find a man playing a guitar in the hallway.",
+   "present": false,
+   "baseline": {
+    "id": "Y06",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 16.0,
+    "score": 0.1301
+   },
+   "improved": {
+    "id": "Y06",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -9.08,
+    -8.44,
+    -8.24
+   ],
+   "seconds": 7.33
+  },
+  {
+   "id": "Y07",
+   "text": "Show a volleyball net across the gym floor.",
+   "present": false,
+   "baseline": {
+    "id": "Y07",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 46.0,
+    "score": 0.1547
+   },
+   "improved": {
+    "id": "Y07",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -6.45,
+    -6.26,
+    -7.45
+   ],
+   "seconds": 7.49
+  },
+  {
+   "id": "Y08",
+   "text": "Find a vending machine next to the lockers.",
+   "present": false,
+   "baseline": {
+    "id": "Y08",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 56.0,
+    "score": 0.119
+   },
+   "improved": {
+    "id": "Y08",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -9.1,
+    -7.27,
+    -8.08
+   ],
+   "seconds": 7.12
+  },
+  {
+   "id": "Y09",
+   "text": "Show a fire truck in the parking lot.",
+   "present": false,
+   "baseline": {
+    "id": "Y09",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 0.0,
+    "score": 0.1287
+   },
+   "improved": {
+    "id": "Y09",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -4.39,
+    -3.93,
+    -3.91
+   ],
+   "seconds": 6.86
+  },
+  {
+   "id": "Y10",
+   "text": "Find a white bicycle leaning against the lockers.",
+   "present": false,
+   "baseline": {
+    "id": "Y10",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 4.0,
+    "score": 0.0945
+   },
+   "improved": {
+    "id": "Y10",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -9.63,
+    -9.53,
+    -9.9
+   ],
+   "seconds": 6.95
+  },
+  {
+   "id": "Y11",
+   "text": "Show a person mopping the hallway floor.",
+   "present": false,
+   "baseline": {
+    "id": "Y11",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 26.0,
+    "score": 0.1271
+   },
+   "improved": {
+    "id": "Y11",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -6.55,
+    -6.67,
+    -9.12
+   ],
+   "seconds": 6.94
+  },
+  {
+   "id": "Y12",
+   "text": "Find a person in a red shirt sitting behind the snack table.",
+   "present": false,
+   "baseline": {
+    "id": "Y12",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 3.0,
+    "score": 0.1034
+   },
+   "improved": {
+    "id": "Y12",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -8.68,
+    -8.07,
+    -8.81
+   ],
+   "seconds": 7.64
+  },
+  {
+   "id": "Y13",
+   "text": "Show a man in a cowboy hat sitting in the waiting room.",
+   "present": false,
+   "baseline": {
+    "id": "Y13",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 5.0,
+    "score": 0.132
+   },
+   "improved": {
+    "id": "Y13",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -6.09,
+    -5.05,
+    -4.49
+   ],
+   "seconds": 7.32
+  },
+  {
+   "id": "Y14",
+   "text": "Find a tent on the grass beside the parked cars.",
+   "present": false,
+   "baseline": {
+    "id": "Y14",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 4.0,
+    "score": 0.121
+   },
+   "improved": {
+    "id": "Y14",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": false,
+   "improved_correct": true,
+   "log_odds": [
+    -6.77,
+    -7.03,
+    -7.44
+   ],
+   "seconds": 7.81
+  }
+ ]
+}
