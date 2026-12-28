@@ -6,9 +6,9 @@ import numpy as np
 import pytest
 
 from vsearch.contact_sheet import make_contact_sheet
-from vsearch.encoder import clean_query, main_event
+from vsearch.encoder import clean_query, main_event, split_order
 from vsearch.index import Index, build_index
-from vsearch.search import level_scores, load_queries, score_frames, search_one
+from vsearch.search import level_scores, load_queries, order_scores, score_frames, search_one
 from vsearch.video import list_videos, read_frame, sample_frames
 from vsearch.views import context_box, crop_resized, has_changed, thumbnail, tile_boxes, view_levels
 
@@ -208,3 +208,40 @@ def test_bad_inputs_are_reported(tmp_path):
     (tmp_path / "bad.mp4").write_text("not a video")
     with pytest.raises(ValueError):
         build_index(tmp_path, ColourEncoder(), 1, [])
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("a man sits after the bus leaves", ("a man sits", "after", "the bus leaves")),
+        ("the bus passing the lift, before the cyclist appears", ("the bus passing the lift", "before", "the cyclist appears")),
+        ("After the bus leaves, show a man walking", ("a man walking", "after", "the bus leaves")),
+        ("a man walking away", ("a man walking away", None, None)),
+    ],
+)
+def test_split_order(text, expected):
+    assert split_order(text) == expected
+
+
+class _Timeline:
+    """Two videos of five frames, stored in reverse to check that time decides, not storage."""
+
+    video_ids = ["A"] * 5 + ["B"] * 5
+    times = np.array([4.0, 3, 2, 1, 0] * 2)
+
+
+def test_order_picks_the_right_side_of_the_reference_event():
+    # The main event fits A at 0 s and 4 s equally well; the reference happens at 2 s
+    main = np.array([0.2, 0, 0, 0, 0.2] + [0.0] * 5)
+    reference = np.array([0, 0, 0.2, 0, 0] + [0.0] * 5)
+    after = order_scores(_Timeline, main, reference, "after")
+    before = order_scores(_Timeline, main, reference, "before")
+    assert _Timeline.times[after.argmax()] == 4 and after.argmax() < 5
+    assert _Timeline.times[before.argmax()] == 0 and before.argmax() < 5
+    assert after[4] == -np.inf and before[0] == -np.inf
+
+
+def test_order_uses_only_the_same_video():
+    main = np.array([0.2, 0, 0, 0, 0] + [0.2, 0, 0, 0, 0])
+    reference = np.array([0, 0, 0, 0, 0] + [0, 0, 0.2, 0, 0])
+    assert order_scores(_Timeline, main, reference, "after").argmax() == 5

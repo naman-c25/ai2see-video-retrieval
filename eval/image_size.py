@@ -18,7 +18,7 @@ import main  # noqa: E402
 from vsearch import verifier as verifier_module  # noqa: E402
 from vsearch.encoder import Encoder, clean_query, main_event  # noqa: E402
 from vsearch.index import Index  # noqa: E402
-from vsearch.search import context_crop, find_candidates  # noqa: E402
+from vsearch.search import context_crop, find_candidates, score_frames  # noqa: E402
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("--index", required=True)
@@ -34,7 +34,8 @@ result = {}
 for label in labels:
     text = main_event(clean_query(label["text"]))
     row = {"present": label["video_id"] is not None, "shows_evidence": [], "log_odds": {s: [] for s in args.sizes}, "seconds": {s: 0.0 for s in args.sizes}}
-    for c in find_candidates(index, encoder.encode_texts([text])[0], main.DEFAULT_TILE_WEIGHT, 3):
+    vector = encoder.encode_texts([text])[0]
+    for c in find_candidates(index, vector, score_frames(index, vector, main.DEFAULT_TILE_WEIGHT), 3):
         time_s = index.times[c.frame]
         row["shows_evidence"].append(index.video_ids[c.frame] == label["video_id"] and any(a <= time_s <= b for a, b in label["intervals"]))
         crop = context_crop(index, c)

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .encoder import clean_query, main_event
+from .encoder import clean_query, split_order
 from .index import Index
 from .views import Box, context_box, view_levels
 
@@ -36,6 +36,26 @@ def score_frames(index: Index, query: np.ndarray, tile_weight: float) -> np.ndar
     return (1 - tile_weight) * levels[:, 0] + tile_weight * levels.max(axis=1)
 
 
+def order_scores(index: Index, main: np.ndarray, reference: np.ndarray, relation: str) -> np.ndarray:
+    """Score frames for "main event after/before reference event".
+
+    Adds how much better the reference event fits some earlier (for "after") or
+    later (for "before") frame of the same video than it fits this frame. So the
+    reference must be visible on the right side of the answer, and no longer, or
+    not yet, visible in the answer itself. Frames with nothing on that side are out.
+    """
+    result = np.full(len(main), -np.inf)
+    videos = np.array(index.video_ids)
+    for video in dict.fromkeys(index.video_ids):
+        rows = np.flatnonzero(videos == video)
+        rows = rows[np.argsort(index.times[rows], kind="stable")]
+        if relation == "before":
+            rows = rows[::-1]
+        best_so_far = np.maximum.accumulate(reference[rows])
+        result[rows[1:]] = main[rows[1:]] + best_so_far[:-1] - reference[rows[1:]]
+    return result
+
+
 @dataclass
 class Candidate:
     frame: int
@@ -43,9 +63,8 @@ class Candidate:
     box: Box  # of the best tile, in pixels of the original frame
 
 
-def find_candidates(index: Index, query: np.ndarray, tile_weight: float, count: int, min_gap_s: float = 2.0) -> list[Candidate]:
+def find_candidates(index: Index, query: np.ndarray, scores: np.ndarray, count: int, min_gap_s: float = 2.0) -> list[Candidate]:
     """The best `count` frames, at least `min_gap_s` apart so they are not near-copies."""
-    scores = score_frames(index, query, tile_weight)
     similarity = (index.embeddings @ query)[index.view_rows]
     sizes = np.array([sum(index.layout[v]) for v in index.video_ids])
     starts = np.concatenate([[0], np.cumsum(sizes)[:-1]])
@@ -77,20 +96,22 @@ def context_crop(index: Index, candidate: Candidate) -> np.ndarray:
 def search_one(
     index: Index, encoder, verifier, query: dict, tile_weight: float, candidates: int, threshold: float
 ) -> dict:
-    """Answer one query.
+    """Answer one query. A clause such as "after the bus leaves" changes the ranking.
 
     The verifier checks every candidate. The most convincing one is returned if its
     log-odds exceed `threshold`, otherwise NOT_FOUND. Without a verifier the
     best-scoring frame is always returned.
     """
-    text = main_event(clean_query(query["text"]))
-    vector = encoder.encode_texts([text])[0]
+    text, relation, reference = split_order(clean_query(query["text"]))
+    vectors = encoder.encode_texts([text] + ([reference] if relation else []))
+    scores = score_frames(index, vectors[0], tile_weight)
+    if relation:
+        scores = order_scores(index, scores, score_frames(index, vectors[1], tile_weight), relation)
     if verifier is None:
-        scores = score_frames(index, vector, tile_weight)
         best, score = int(np.argmax(scores)), float(np.max(scores))
     else:
         best, log_odds = -1, -np.inf
-        for c in find_candidates(index, vector, tile_weight, candidates):
+        for c in find_candidates(index, vectors[0], scores, candidates):
             value = verifier.check(text, context_crop(index, c))
             if value > log_odds:
                 best, log_odds = c.frame, value
