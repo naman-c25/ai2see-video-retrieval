@@ -15,10 +15,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 import main  # noqa: E402
-from vsearch import verifier as verifier_module  # noqa: E402
 from vsearch.encoder import Encoder, clean_query, main_event  # noqa: E402
 from vsearch.index import Index  # noqa: E402
 from vsearch.search import context_crop, find_candidates, score_frames  # noqa: E402
+from vsearch.verifier import Verifier  # noqa: E402
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("--index", required=True)
@@ -28,7 +28,7 @@ args = parser.parse_args()
 
 index = Index.load(args.index)
 encoder = Encoder(index.meta["model_id"], index.meta["revision"])
-verifier = verifier_module.Verifier(main.DEFAULT_VERIFIER, main.DEFAULT_VERIFIER_REVISION)
+verifier = Verifier(main.DEFAULT_VERIFIER, main.DEFAULT_VERIFIER_REVISION)
 labels = [q for name in ("labels.json", "rejection_labels.json") for q in json.loads((HERE / name).read_text(encoding="utf-8"))["queries"]]
 result = {}
 for label in labels:
@@ -40,9 +40,8 @@ for label in labels:
         row["shows_evidence"].append(index.video_ids[c.frame] == label["video_id"] and any(a <= time_s <= b for a, b in label["intervals"]))
         crop = context_crop(index, c)
         for size in args.sizes:
-            verifier_module.INPUT_SIZE = size
             begin = time.perf_counter()
-            row["log_odds"][size].append(round(verifier.check(text, crop), 2))
+            row["log_odds"][size].append(round(verifier.check(text, [crop], size)[0], 2))
             row["seconds"][size] += time.perf_counter() - begin
     row["seconds"] = {s: round(v, 2) for s, v in row["seconds"].items()}
     result[label["id"]] = row

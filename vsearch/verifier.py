@@ -15,7 +15,8 @@ from transformers import AutoModelForImageTextToText, AutoProcessor
 from .encoder import pick_device
 
 PROMPT = 'Does this image show the following: "{query}"? Every detail must match. Answer Yes or No.'
-INPUT_SIZE = 448
+FULL_SIZE = 448
+PREVIEW_SIZE = 256
 
 
 class Verifier:
@@ -28,17 +29,23 @@ class Verifier:
         self.yes, self.no = [first("Yes"), first("yes")], [first("No"), first("no")]
 
     @torch.inference_mode()
-    def check(self, query: str, crop: np.ndarray) -> float:
-        """Log-odds of "Yes" against "No" for a square BGR crop. Above 0 means yes."""
-        shrinking = crop.shape[0] > INPUT_SIZE
-        resized = cv2.resize(crop, (INPUT_SIZE, INPUT_SIZE), interpolation=cv2.INTER_AREA if shrinking else cv2.INTER_CUBIC)
-        content = [
-            {"type": "image", "image": Image.fromarray(cv2.cvtColor(resized, cv2.COLOR_BGR2RGB))},
-            {"type": "text", "text": PROMPT.format(query=query)},
-        ]
+    def check(self, query: str, crops: list[np.ndarray], size: int = FULL_SIZE) -> list[float]:
+        """Log-odds of "Yes" against "No" for square BGR crops shown at size x size pixels.
+
+        Above 0 means yes. A smaller size is faster but less reliable.
+        """
+        conversations = []
+        for crop in crops:
+            shrinking = crop.shape[0] > size
+            resized = cv2.resize(crop, (size, size), interpolation=cv2.INTER_AREA if shrinking else cv2.INTER_CUBIC)
+            content = [
+                {"type": "image", "image": Image.fromarray(cv2.cvtColor(resized, cv2.COLOR_BGR2RGB))},
+                {"type": "text", "text": PROMPT.format(query=query)},
+            ]
+            conversations.append([{"role": "user", "content": content}])
+        # Same question and image size, so every row has the same length and none is padded
         inputs = self.processor.apply_chat_template(
-            [{"role": "user", "content": content}],
-            tokenize=True, add_generation_prompt=True, return_dict=True, return_tensors="pt", enable_thinking=False,
+            conversations, tokenize=True, add_generation_prompt=True, return_dict=True, return_tensors="pt", enable_thinking=False,
         ).to(self.device)
-        logits = self.model(**inputs, logits_to_keep=1).logits[0, -1].float()
-        return float(torch.logsumexp(logits[self.yes], 0) - torch.logsumexp(logits[self.no], 0))
+        logits = self.model(**inputs, logits_to_keep=1).logits[:, -1].float()
+        return (torch.logsumexp(logits[:, self.yes], 1) - torch.logsumexp(logits[:, self.no], 1)).tolist()

@@ -1,0 +1,243 @@
+{
+ "summary": {
+  "present": 8,
+  "absent": 0,
+  "baseline_present_correct": 7,
+  "improved_present_correct": 5,
+  "false_matches_rejected": 0,
+  "correct_matches_lost": [
+   "O6",
+   "O7"
+  ],
+  "matches_gained": [],
+  "present_but_not_found": [
+   "O6",
+   "O7"
+  ],
+  "present_wrong_moment": [
+   "O5"
+  ],
+  "false_matches_left": [],
+  "median_seconds": 4.41
+ },
+ "queries": [
+  {
+   "id": "O1",
+   "text": "Show the woman in the blue shirt standing after she was sitting behind the snack table.",
+   "present": true,
+   "baseline": {
+    "id": "O1",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 47.0,
+    "score": 0.1084
+   },
+   "improved": {
+    "id": "O1",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 59.0,
+    "score": 0.999
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    5.77,
+    6.41,
+    1.83,
+    6.95
+   ],
+   "seconds": 4.7
+  },
+  {
+   "id": "O2",
+   "text": "Show the woman in the blue shirt behind the snack table before the customer bends over a bag.",
+   "present": true,
+   "baseline": {
+    "id": "O2",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 1.0,
+    "score": 0.1436
+   },
+   "improved": {
+    "id": "O2",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 1.0,
+    "score": 0.9894
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    6.96,
+    0.7,
+    6.48,
+    4.53
+   ],
+   "seconds": 4.47
+  },
+  {
+   "id": "O3",
+   "text": "After a cyclist rides past, show a person walking near the red SUV.",
+   "present": true,
+   "baseline": {
+    "id": "O3",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 40.0,
+    "score": 0.1738
+   },
+   "improved": {
+    "id": "O3",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 40.0,
+    "score": 0.9904
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    6.35,
+    -0.95,
+    -8.71,
+    4.63
+   ],
+   "seconds": 4.4
+  },
+  {
+   "id": "O4",
+   "text": "Show the man in the grey sweatshirt next to the snack table before the customer bends over a bag.",
+   "present": true,
+   "baseline": {
+    "id": "O4",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 3.0,
+    "score": 0.1608
+   },
+   "improved": {
+    "id": "O4",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 11.0,
+    "score": 0.9991
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    7.59,
+    6.51,
+    8.56,
+    7.04
+   ],
+   "seconds": 4.43
+  },
+  {
+   "id": "O5",
+   "text": "Show the man in the grey sweatshirt next to the snack table after the customer has bent over a bag.",
+   "present": true,
+   "baseline": {
+    "id": "O5",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 3.0,
+    "score": 0.146
+   },
+   "improved": {
+    "id": "O5",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 15.0,
+    "score": 0.9992
+   },
+   "baseline_correct": false,
+   "improved_correct": false,
+   "log_odds": [
+    7.59,
+    3.89,
+    8.34,
+    7.16
+   ],
+   "seconds": 4.41
+  },
+  {
+   "id": "O6",
+   "text": "Before the bus passes, show the red SUV parked on the driveway.",
+   "present": true,
+   "baseline": {
+    "id": "O6",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 3.0,
+    "score": 0.1559
+   },
+   "improved": {
+    "id": "O6",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": true,
+   "improved_correct": false,
+   "log_odds": [
+    -4.67,
+    -4.27,
+    -3.79,
+    -2.49
+   ],
+   "seconds": 4.29
+  },
+  {
+   "id": "O7",
+   "text": "Show the red SUV parked on the driveway after the bus has passed.",
+   "present": true,
+   "baseline": {
+    "id": "O7",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 27.0,
+    "score": 0.1587
+   },
+   "improved": {
+    "id": "O7",
+    "status": "NOT_FOUND"
+   },
+   "baseline_correct": true,
+   "improved_correct": false,
+   "log_odds": [
+    -4.31,
+    -2.92,
+    -0.48,
+    -1.55
+   ],
+   "seconds": 4.26
+  },
+  {
+   "id": "O8",
+   "text": "Show the rows of chairs in the gym before someone in light blue reaches for the drinks.",
+   "present": true,
+   "baseline": {
+    "id": "O8",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 5.0,
+    "score": 0.1498
+   },
+   "improved": {
+    "id": "O8",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 7.0,
+    "score": 0.999
+   },
+   "baseline_correct": true,
+   "improved_correct": true,
+   "log_odds": [
+    8.06,
+    8.28,
+    8.84,
+    6.91
+   ],
+   "seconds": 4.37
+  }
+ ]
+}

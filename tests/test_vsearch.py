@@ -110,12 +110,13 @@ class FakeVerifier:
     """Says yes to crops of one colour and counts how often it is asked."""
 
     def __init__(self, colour, log_odds=5.0):
-        self.rgb, self.log_odds, self.calls = COLOURS[colour][::-1], log_odds, 0
+        self.rgb, self.log_odds, self.calls, self.sizes = COLOURS[colour][::-1], log_odds, 0, []
 
-    def check(self, query, crop):
-        self.calls += 1
-        close = np.abs(crop.reshape(-1, 3).mean(0)[::-1] - self.rgb).max() < 40
-        return self.log_odds if close else -5.0
+    def check(self, query, crops, size=448):
+        self.calls += len(crops)
+        self.sizes.append((len(crops), size))
+        close = [np.abs(c.reshape(-1, 3).mean(0)[::-1] - self.rgb).max() < 40 for c in crops]
+        return [self.log_odds if c else -5.0 for c in close]
 
 
 def test_rejects_when_no_candidate_is_accepted(videos, tmp_path):
@@ -245,3 +246,11 @@ def test_order_uses_only_the_same_video():
     main = np.array([0.2, 0, 0, 0, 0] + [0.2, 0, 0, 0, 0])
     reference = np.array([0, 0, 0, 0, 0] + [0, 0, 0.2, 0, 0])
     assert order_scores(_Timeline, main, reference, "after").argmax() == 5
+
+
+def test_preview_looks_at_all_candidates_but_checks_one_at_full_size(videos):
+    index = build_index(videos, ColourEncoder(), fps=1, tile_rows=[2])
+    query, picky = {"id": "r", "text": "red"}, FakeVerifier("blue")
+    with_preview = search_one(index, ColourEncoder(), picky, query, 0.5, 5, 0, preview_size=256)
+    assert picky.sizes == [(3, 256), (1, 448)]
+    assert with_preview == search_one(index, ColourEncoder(), FakeVerifier("blue"), query, 0.5, 5, 0)

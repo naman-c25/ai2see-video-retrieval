@@ -1,5 +1,5 @@
 {
- "note": "Checkpoint 4 queries. Written by hand from the footage before any pipeline change and before looking at the baseline answers. 'development' (O) queries may be used to choose the order rule; 'test' (T) only to measure it.",
+ "note": "Checkpoint 4 queries. Written by hand from the footage before any pipeline change and before looking at the baseline answers. 'development' (O) queries may be used to choose the order rule; 'test' (T) only to measure it. Z queries have nothing to find; they were written after the cut-off was lowered to -3 and before being scored.",
  "queries": [
   {"id": "Q21", "text": "Find a pedestrian wearing dark clothes, visible to the left of the red SUV on the same driveway.", "video_id": "V2", "intervals": [[46.3, 60]], "set": "supplied"},
   {"id": "Q22", "text": "Show the bus crossing in front of the orange lift, before the cyclist appears.", "video_id": "V2", "intervals": [[17.7, 22.2]], "set": "supplied"},
@@ -20,6 +20,18 @@
   {"id": "T5", "text": "Show the customer in the black jacket standing at the snack table after bending over a bag.", "video_id": "V4", "intervals": [[36, 60]], "set": "test"},
   {"id": "T6", "text": "Show the parked cars after a person on a bicycle has gone by.", "video_id": "V2", "intervals": [[38.2, 60]], "set": "test"},
   {"id": "T7", "text": "Before the cyclist appears, show the parked cars.", "video_id": "V2", "intervals": [[0, 28.2]], "set": "test"},
-  {"id": "T8", "text": "After a man in black walks across the gym floor, show two people standing beside the drinks table.", "video_id": "V3", "intervals": [[55.5, 60]], "set": "test"}
+  {"id": "T8", "text": "After a man in black walks across the gym floor, show two people standing beside the drinks table.", "video_id": "V3", "intervals": [[55.5, 60]], "set": "test"},
+  {"id": "Z01", "text": "Find a delivery truck unloading boxes in the parking lot.", "video_id": null, "intervals": [], "set": "test"},
+  {"id": "Z02", "text": "Show a person in a blue jacket riding a scooter past the red SUV.", "video_id": null, "intervals": [], "set": "test"},
+  {"id": "Z03", "text": "Find a person holding a baby in the waiting room.", "video_id": null, "intervals": [], "set": "test"},
+  {"id": "Z04", "text": "Show a man drinking from a red cup on the pink bench.", "video_id": null, "intervals": [], "set": "test"},
+  {"id": "Z05", "text": "Find a row of blue lockers in the hallway.", "video_id": null, "intervals": [], "set": "test"},
+  {"id": "Z06", "text": "Show a person in a yellow vest directing traffic.", "video_id": null, "intervals": [], "set": "test"},
+  {"id": "Z07", "text": "Find someone playing table tennis in the gym.", "video_id": null, "intervals": [], "set": "test"},
+  {"id": "Z08", "text": "Show a person climbing a rope in the gym.", "video_id": null, "intervals": [], "set": "test"},
+  {"id": "Z09", "text": "Find a television showing a news programme in the waiting room.", "video_id": null, "intervals": [], "set": "test"},
+  {"id": "Z10", "text": "Show a wheelchair beside the snack table.", "video_id": null, "intervals": [], "set": "test"},
+  {"id": "Z11", "text": "Show a red bus passing the orange lift after the cyclist has left.", "video_id": null, "intervals": [], "set": "test"},
+  {"id": "Z12", "text": "Before the customer bends over a bag, show a child standing at the snack table.", "video_id": null, "intervals": [], "set": "test"}
  ]
 }

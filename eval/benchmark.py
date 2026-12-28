@@ -31,6 +31,7 @@ parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.R
 parser.add_argument("--index", required=True)
 parser.add_argument("--queries", required=True)
 parser.add_argument("--out", required=True, help="prefix for _answers.json and _timing.json")
+parser.add_argument("--preview-size", type=int, default=main.DEFAULT_PREVIEW_SIZE)
 parser.add_argument("--passes", type=int, default=3)
 args = parser.parse_args()
 
@@ -41,7 +42,7 @@ queries = load_queries(args.queries)
 
 
 def run(query: dict) -> dict:
-    return search_one(index, encoder, verifier, query, main.DEFAULT_TILE_WEIGHT, main.DEFAULT_CANDIDATES, main.DEFAULT_THRESHOLD)
+    return search_one(index, encoder, verifier, query, main.DEFAULT_TILE_WEIGHT, main.DEFAULT_CANDIDATES, main.DEFAULT_THRESHOLD, args.preview_size)
 
 
 run({"id": "warm-up", "text": "a person near a door"})
@@ -59,6 +60,7 @@ for number in range(args.passes):
 
 report = {
     "device": "cpu",
+    "preview_size": args.preview_size,
     "processor": platform.processor(),
     "torch_threads": torch.get_num_threads(),
     "indexed_frames": len(index.video_ids),

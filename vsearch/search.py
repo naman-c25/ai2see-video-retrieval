@@ -94,12 +94,14 @@ def context_crop(index: Index, candidate: Candidate) -> np.ndarray:
 
 
 def search_one(
-    index: Index, encoder, verifier, query: dict, tile_weight: float, candidates: int, threshold: float
+    index: Index, encoder, verifier, query: dict, tile_weight: float, candidates: int, threshold: float,
+    preview_size: int = 0,
 ) -> dict:
     """Answer one query. A clause such as "after the bus leaves" changes the ranking.
 
-    The verifier checks every candidate. The most convincing one is returned if its
-    log-odds exceed `threshold`, otherwise NOT_FOUND. Without a verifier the
+    The verifier looks at every candidate at `preview_size` and then checks only the
+    most convincing one at full size; with `preview_size` 0 it checks them all at full
+    size. The best is returned if its log-odds exceed `threshold`, otherwise NOT_FOUND. Without a verifier the
     best-scoring frame is always returned.
     """
     text, relation, reference = split_order(clean_query(query["text"]))
@@ -110,11 +112,13 @@ def search_one(
     if verifier is None:
         best, score = int(np.argmax(scores)), float(np.max(scores))
     else:
-        best, log_odds = -1, -np.inf
-        for c in find_candidates(index, vectors[0], scores, candidates):
-            value = verifier.check(text, context_crop(index, c))
-            if value > log_odds:
-                best, log_odds = c.frame, value
+        found = find_candidates(index, vectors[0], scores, candidates)
+        crops = [context_crop(index, c) for c in found]
+        if preview_size and len(crops) > 1:
+            pick = int(np.argmax(verifier.check(text, crops, preview_size)))
+            found, crops = [found[pick]], [crops[pick]]
+        checks = verifier.check(text, crops)
+        best, log_odds = found[int(np.argmax(checks))].frame, max(checks)
         if log_odds <= threshold:
             return {"id": query["id"], "status": "NOT_FOUND"}
         score = 1 / (1 + float(np.exp(-log_odds)))

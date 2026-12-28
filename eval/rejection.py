@@ -24,6 +24,9 @@ from vsearch.verifier import Verifier  # noqa: E402
 def load(name: str) -> list[dict]:
     older = json.loads((HERE / "labels.json").read_text(encoding="utf-8"))["queries"]
     newer = json.loads((HERE / "rejection_labels.json").read_text(encoding="utf-8"))["queries"]
+    if name.startswith("order-"):
+        order = json.loads((HERE / "order_labels.json").read_text(encoding="utf-8"))["queries"]
+        return [q for q in order if q["set"] == name.removeprefix("order-")]
     prefix = {"calibration": "D", "supplied": "Q"}.get(name)
     return [q for q in older if q["id"][0] == prefix] + [q for q in newer if q["set"] == name]
 
@@ -42,15 +45,16 @@ class Recorder:
     def __init__(self, verifier):
         self.verifier, self.values = verifier, []
 
-    def check(self, text, crop):
-        self.values.append(round(self.verifier.check(text, crop), 2))
-        return self.values[-1]
+    def check(self, text, crops, *size):
+        values = self.verifier.check(text, crops, *size)
+        self.values += [round(v, 2) for v in values]
+        return values
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--index", required=True)
-    parser.add_argument("--set", required=True, choices=["calibration", "heldout", "supplied", "final"])
+    parser.add_argument("--set", required=True, choices=["calibration", "heldout", "supplied", "final", "order-supplied", "order-development", "order-test"])
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
 
@@ -64,7 +68,7 @@ if __name__ == "__main__":
         recorder.values = []
         base = search_one(index, encoder, None, query, main.DEFAULT_TILE_WEIGHT, 0, 0)
         started = time.perf_counter()
-        new = search_one(index, encoder, recorder, query, main.DEFAULT_TILE_WEIGHT, main.DEFAULT_CANDIDATES, main.DEFAULT_THRESHOLD)
+        new = search_one(index, encoder, recorder, query, main.DEFAULT_TILE_WEIGHT, main.DEFAULT_CANDIDATES, main.DEFAULT_THRESHOLD, main.DEFAULT_PREVIEW_SIZE)
         seconds = time.perf_counter() - started
         row = {
             **query, "present": label["video_id"] is not None, "baseline": base, "improved": new,

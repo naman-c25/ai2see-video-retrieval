@@ -21,7 +21,8 @@ DEFAULT_TILE_WEIGHT = 0.5
 DEFAULT_VERIFIER = "Qwen/Qwen3.5-0.8B"
 DEFAULT_VERIFIER_REVISION = "2fc06364715b967f1860aea9cf38778875588b17"
 DEFAULT_CANDIDATES = 3
-DEFAULT_THRESHOLD = -1.5
+DEFAULT_THRESHOLD = -3.0
+DEFAULT_PREVIEW_SIZE = 256
 
 
 def write_json(path: str, data) -> None:
@@ -57,14 +58,15 @@ def run_search(args) -> None:
     if args.candidates > 0:
         revision = DEFAULT_VERIFIER_REVISION if args.verifier == DEFAULT_VERIFIER else None
         verifier = Verifier(args.verifier, revision, args.device)
-        verifier.check("warm up", index.frame(0)[:448, :448])
+        for size in (args.preview_size or 448, 448):
+            verifier.check("warm up", [index.frame(0)[:448, :448]], size)
     ready_s = time.perf_counter() - t0
 
     answers, latencies = [], []
     for query in queries:
         t0 = time.perf_counter()
         answers.append(
-            search_one(index, encoder, verifier, query, args.tile_weight, args.candidates, args.threshold)
+            search_one(index, encoder, verifier, query, args.tile_weight, args.candidates, args.threshold, args.preview_size)
         )
         latencies.append((time.perf_counter() - t0) * 1000)
     write_json(args.out, answers)
@@ -108,6 +110,7 @@ def main() -> int:
     p.add_argument("--tile-weight", type=float, default=DEFAULT_TILE_WEIGHT, help="0 = whole frame only, 1 = best view only")
     p.add_argument("--candidates", type=int, default=DEFAULT_CANDIDATES, help="frames shown to the verifier; 0 turns rejection off (default %(default)s)")
     p.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD, help="log-odds of yes a match must exceed (default %(default)s)")
+    p.add_argument("--preview-size", type=int, default=DEFAULT_PREVIEW_SIZE, help="image size for the first look at all candidates; 0 checks each one at full size (default %(default)s)")
     p.add_argument("--verifier", default=DEFAULT_VERIFIER, help="Hugging Face vision-language model (default %(default)s)")
     p.add_argument("--device", default="auto")
     p.set_defaults(run=run_search)
