@@ -9,7 +9,7 @@
 | Frames processed | 120 (2 videos of 60 s at 1 fps), 1,080 views embedded |
 | Index size | 1,108,392 bytes (1.1 MB) |
 | Indexing time | 46.2 s, of which 39.1 s is the model; plus 3.3 s to load it |
-| Warm query latency | median 19.5 ms, max 20.1 ms (5 queries, two runs) |
+| Warm query latency | median 19 to 27 ms, max 29 ms (5 queries, three runs) |
 | Search start-up | about 3.3 s to load the index and model |
 
 A warm query includes cleaning, text encoding and ranking, one query at a time, after one warm-up query.
